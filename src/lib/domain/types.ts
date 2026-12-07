@@ -136,4 +136,6 @@ export interface TrackedOrder {
   readonly governorate: string;
   readonly expectedMinDays: number | null;
   readonly expectedMaxDays: number | null;
+  /** SVG markup of the entry QR, on a paid ticket booking only. */
+  readonly ticketQr?: string | null;
 }

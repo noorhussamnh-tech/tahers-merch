@@ -13,6 +13,7 @@ import { getServiceClient, toApiError } from "@/lib/supabase/service.server";
 import { ApiError } from "@/lib/errors";
 import { trackingSchema } from "@/lib/domain/validation";
 import type { TrackedOrder } from "@/lib/domain/types";
+import { ticketQrSvg } from "@/lib/tickets/qr.server";
 
 /**
  * Tighter than checkout, because this is the endpoint somebody would point a
@@ -63,5 +64,17 @@ export const trackOrder = createServerFn({ method: "POST" })
     // Null covers both "no such order" and "wrong mobile number", and the
     // caller renders one message for both. Telling them apart would confirm
     // that an order number exists to somebody guessing at them.
-    return (order as TrackedOrder | null) ?? null;
+    const tracked = (order as TrackedOrder | null) ?? null;
+    // A paid ticket booking (no address) gets its entry QR here too, so a
+    // customer who lost the confirmation page can get the ticket back with
+    // their code and mobile number.
+    if (
+      tracked &&
+      !tracked.governorate &&
+      tracked.paymentStatus === "paid" &&
+      tracked.fulfilmentStatus !== "cancelled"
+    ) {
+      return { ...tracked, ticketQr: await ticketQrSvg(tracked.orderNumber) };
+    }
+    return tracked;
   });

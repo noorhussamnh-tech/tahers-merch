@@ -18,6 +18,7 @@ import { SiteFooter } from "@/components/home-sections";
 import { UI } from "@/lib/catalog/copy";
 import { formatEGP } from "@/lib/domain/money";
 import { trackOrder } from "@/lib/api/tracking";
+import { TicketQr } from "@/components/ticket-qr";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/track")({
@@ -205,6 +206,12 @@ function OrderDetail({ order }: { order: TrackedOrder }) {
         <span className="control text-foreground">Total</span>
         <span className="font-sans text-lg text-foreground">{formatEGP(order.total)}</span>
       </div>
+
+      {order.ticketQr && (
+        <div className="border-b border-border px-6 py-6">
+          <TicketQr svg={order.ticketQr} />
+        </div>
+      )}
 
       {/* The timeline. A cancelled order shows the plain history rather than
           a progress track it never finished. */}

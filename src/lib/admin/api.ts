@@ -76,6 +76,15 @@ function fail(error: { message?: string } | null, context: string): never {
   if (raw.includes("order_not_found")) {
     throw new ApiError("order_not_found", "That order no longer exists.");
   }
+  if (raw.includes("not_paid")) {
+    throw new ApiError("not_paid", "This booking is not paid. Do not admit.");
+  }
+  if (raw.includes("over_admit")) {
+    throw new ApiError("over_admit", "Everyone on this booking is already in.");
+  }
+  if (raw.includes("booking_cancelled")) {
+    throw new ApiError("booking_cancelled", "This booking was cancelled. Do not admit.");
+  }
   console.error(`[taher-caps] admin ${context} failed`, raw);
   throw new ApiError("unknown", "Something went wrong. Please try again.");
 }
@@ -176,4 +185,35 @@ export function updateZone(zone: AdminZone): Promise<unknown> {
     p_min_days: zone.minDays,
     p_max_days: zone.maxDays,
   });
+}
+
+/* ------------------------------------------------------------------ door */
+
+/** One booking as the door sees it. */
+export interface DoorCard {
+  readonly orderNumber: string;
+  readonly customerName: string;
+  readonly customerMobile: string;
+  readonly paymentMethod: PaymentMethod;
+  readonly paymentStatus: PaymentStatus;
+  readonly fulfilmentStatus: FulfilmentStatus;
+  readonly isTicket: boolean;
+  readonly seats: number;
+  readonly admitted: number;
+  readonly firstAdmittedAt: string | null;
+  readonly lastAdmittedAt: string | null;
+}
+
+/** Search by booking code, mobile number or part of a name. */
+export function doorLookup(query: string): Promise<DoorCard[]> {
+  return rpc<DoorCard[]>("tc_door_lookup", { p_query: query.trim() });
+}
+
+/** Admits `count` people on a booking. Refuses unpaid and over-full ones. */
+export function doorAdmit(orderNumber: string, count: number): Promise<DoorCard> {
+  return rpc<DoorCard>("tc_door_admit", { p_order_number: orderNumber, p_count: count });
+}
+
+export function doorGuestList(): Promise<DoorCard[]> {
+  return rpc<DoorCard[]>("tc_door_guest_list");
 }

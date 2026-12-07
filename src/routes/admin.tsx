@@ -11,7 +11,7 @@
  * every function behind it would refuse you anyway.
  */
 import { Download } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -215,6 +215,10 @@ function AdminConsole({ email }: { email: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-3xl text-foreground">Admin</h1>
         <div className="flex items-center gap-4">
+          {/* The check-in screen for the launch night. */}
+          <Link to="/door" className="control bg-poster px-3 py-2 text-poster-foreground">
+            Door check-in
+          </Link>
           <span className="font-sans text-xs text-muted">{email}</span>
           <SignOutButton />
         </div>

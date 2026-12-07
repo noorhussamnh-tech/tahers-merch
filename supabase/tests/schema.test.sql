@@ -777,4 +777,63 @@ begin
 end;
 $$;
 
+\echo '== door: paid bookings admit, unpaid and over-full ones do not ========'
+
+do $$
+declare o jsonb; c jsonb; num text; unpaid text; admin_id uuid; stranger uuid := gen_random_uuid();
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  update tc_products set stock_quantity = 10, reserved_quantity = 0, active = true
+   where slug = 'launch-ticket';
+
+  o := tc_place_order('[{"slug":"launch-ticket","quantity":3}]'::jsonb,
+    '{"fullName":"Door Group","mobile":"01022223333"}'::jsonb, '{}'::jsonb,
+    'instapay', gen_random_uuid());
+  num := o ->> 'orderNumber';
+  o := tc_place_order('[{"slug":"launch-ticket","quantity":1}]'::jsonb,
+    '{"fullName":"Not Paid","mobile":"01022224444"}'::jsonb, '{}'::jsonb,
+    'instapay', gen_random_uuid());
+  unpaid := o ->> 'orderNumber';
+
+  -- A stranger cannot use the door.
+  perform set_config('request.jwt.claim.sub', stranger::text, true);
+  perform assert(expect_error(format('select tc_door_admit(%L, 1)', num)) like '%not_authorized%',
+    'door: a stranger cannot admit');
+  perform assert(expect_error('select tc_door_lookup(''01022223333'')') like '%not_authorized%',
+    'door: a stranger cannot look anyone up');
+
+  select auth_user_id into admin_id from tc_admins limit 1;
+  perform set_config('request.jwt.claim.sub', admin_id::text, true);
+
+  -- Unpaid: found, but refused.
+  perform assert(expect_error(format('select tc_door_admit(%L, 1)', num)) like '%not_paid%',
+    'door: an unpaid transfer is refused');
+
+  perform tc_admin_confirm_transfer(num, 'ref-door');
+
+  c := tc_door_lookup('01022223333') -> 0;
+  perform assert(c ->> 'orderNumber' = num, 'door: found by mobile');
+  perform assert((c ->> 'seats')::int = 3, 'door: three seats');
+  perform assert((tc_door_lookup(lower(num)) -> 0 ->> 'orderNumber') = num, 'door: found by code, any case');
+  perform assert(jsonb_array_length(tc_door_lookup('door gr')) >= 1, 'door: found by name');
+
+  c := tc_door_admit(num, 2);
+  perform assert((c ->> 'admitted')::int = 2, 'door: two of three in');
+  perform assert(c ->> 'fulfilmentStatus' <> 'delivered', 'door: not attended until everyone is in');
+  perform assert(expect_error(format('select tc_door_admit(%L, 2)', num)) like '%over_admit%',
+    'door: cannot admit more than the booking holds');
+
+  c := tc_door_admit(num, 1);
+  perform assert((c ->> 'admitted')::int = 3, 'door: all three in');
+  perform assert(c ->> 'fulfilmentStatus' = 'delivered', 'door: booking reads as attended');
+  perform assert(expect_error(format('select tc_door_admit(%L, 1)', num)) like '%over_admit%',
+    'door: a second scan of a used ticket is refused');
+
+  perform assert(expect_error(format('select tc_door_admit(%L, 1)', unpaid)) like '%not_paid%',
+    'door: the other unpaid booking is still refused');
+  perform assert(jsonb_array_length(tc_door_guest_list()) >= 2, 'door: guest list holds the bookings');
+  perform set_config('request.jwt.claim.sub', '', true);
+end;
+$$;
+
 \echo '== every check passed ================================================'

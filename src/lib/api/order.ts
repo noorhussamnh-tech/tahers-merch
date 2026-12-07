@@ -20,6 +20,7 @@ import { getRequestIP } from "@tanstack/react-start/server";
 
 import { getServiceClient, toApiError } from "@/lib/supabase/service.server";
 import { ApiError } from "@/lib/errors";
+import { qrEligible, ticketQrSvg } from "@/lib/tickets/qr.server";
 import type {
   FulfilmentStatus,
   PaymentMethod,
@@ -38,6 +39,8 @@ export interface OrderStatus {
   readonly total: number;
   readonly placedAt: string;
   readonly lines: readonly PricedLine[];
+  /** SVG markup of the entry QR. Present only on a paid ticket booking. */
+  readonly ticketQr?: string | null;
 }
 
 const STATUS_LIMIT = 30;
@@ -75,5 +78,7 @@ export const getOrderStatus = createServerFn({ method: "POST" })
     });
 
     if (error) throw toApiError(error, "getOrderStatus");
-    return (order as OrderStatus | null) ?? null;
+    const status = (order as OrderStatus | null) ?? null;
+    if (!status || !qrEligible(status)) return status;
+    return { ...status, ticketQr: await ticketQrSvg(status.orderNumber) };
   });

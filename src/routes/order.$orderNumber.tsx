@@ -23,6 +23,7 @@ import { getOrderStatus, type OrderStatus } from "@/lib/api/order";
 import { loadInstapayAccount, type InstapayAccount } from "@/lib/api/catalog";
 import { recallOrder } from "@/lib/cart/confirmation";
 import { SiteFooter } from "@/components/home-sections";
+import { TicketQr } from "@/components/ticket-qr";
 import { EVENT, TBA, UI } from "@/lib/catalog/copy";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus, PlacedOrder } from "@/lib/domain/types";
@@ -90,6 +91,15 @@ function OrderPage() {
           <div className="mx-6 border-t border-dashed border-border sm:hidden" aria-hidden />
 
           <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+            {status.ticketQr ? (
+              <TicketQr svg={status.ticketQr} />
+            ) : (
+              status.paymentStatus !== "paid" && (
+                <p className="border border-dashed border-border p-3 font-sans text-[11px] leading-relaxed text-muted">
+                  Your entry QR appears here once the payment is confirmed.
+                </p>
+              )
+            )}
             <div>
               <p className="label-sm text-muted">Booking code</p>
               <p className="mt-1 select-all font-mono text-xl tracking-wide text-foreground">
@@ -133,8 +143,8 @@ function OrderPage() {
         </div>
 
         <p className="mt-8 font-sans text-xs leading-relaxed text-muted">
-          Screenshot this ticket. At the door you will need the booking code and the mobile number
-          you booked with.
+          Screenshot this ticket, or find it again any time with {UI.trackOrder.toLowerCase()}. At
+          the door we scan the QR; if your phone is dead, your mobile number works too.
         </p>
       </div>
 

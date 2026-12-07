@@ -17,11 +17,22 @@ Taher El Moataz Bellah, Saturday 26 December).
   the mobile number is what gets someone in.
 - **Find my booking** (`/track`): received → confirmed → attended.
 - `/product/*` links now redirect to `/#tickets`.
+- **Entry QR**: every *paid* ticket booking shows a signed QR on its ticket
+  page and in "Find my booking". The QR holds the booking code plus an HMAC
+  signature, so it cannot be made up; unpaid bookings never get one.
+- **Door check-in** (`/door`, admins only, linked from `/admin`): scan the QR
+  with the phone camera, or search by mobile / code / name. Green = admit
+  (all or some of the group), amber = not paid, red = invalid, cancelled or
+  already in (with the time). Admission is checked in the database under a
+  row lock, so one screenshot cannot get two groups in. A counter shows
+  people in / paid seats, and the guest list downloads as CSV for a printed
+  fallback.
 
 ## Go-live checklist
 
-1. **Database**: run `supabase/migrations/0010_book_launch_tickets.sql` in the
-   Supabase SQL editor (production project). It is idempotent.
+1. **Database**: run `supabase/migrations/0010_book_launch_tickets.sql`, then
+   `0011_door_check_in.sql`, in the Supabase SQL editor (production
+   project). Both are safe to run twice.
 2. **Payments** (Abdellatif Olama's accounts): in Vercel → Project → Settings
    → Environment Variables, set `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`,
    `PAYMOB_INTEGRATION_ID_CARD`, `PAYMOB_HMAC_SECRET` from his Paymob
@@ -35,3 +46,17 @@ Taher El Moataz Bellah, Saturday 26 December).
 5. **At the door**: look bookings up in `/admin` by code or mobile; only
    `paid` bookings are valid. Set the status to *Delivered* (shown to the
    customer as *Attended*) once they are in.
+6. **QR signing**: works out of the box (derived from the Supabase service
+   key). Optionally set `TICKET_SIGNING_SECRET` in Vercel *before* sales
+   open. Changing either afterwards invalidates every QR already issued.
+7. **Door rehearsal**: on each door phone, sign in at `/admin`, open
+   `/door`, allow the camera, and scan a test booking end to end. Use mobile
+   data, not venue Wi-Fi. Download and print the guest list an hour before
+   doors.
+
+## Not built yet: email tickets
+
+Emailing the ticket needs a domain you own (Resend will not send to
+customers from `*.vercel.app`). Once there is one, the QR is already
+generated server-side and can be attached to an email sent when a card
+payment is confirmed or a transfer is marked paid.
