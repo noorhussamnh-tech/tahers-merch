@@ -40,6 +40,7 @@ import { FULFILMENT_FLOW, type FulfilmentStatus } from "@/lib/domain/types";
 import { formatEGP, piastresToPounds, poundsToPiastres } from "@/lib/domain/money";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
+import { isProductSlug } from "@/lib/catalog/products";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -204,7 +205,9 @@ function SignOutButton() {
  * all of them at once. Both exist because they answer different questions --
  * "what do I do with this order" and "what is going on today".
  */
-const ADMIN_TABS = ["products", "orders", "details", "shipping"] as const;
+// No shipping tab: tickets are not delivered. ShippingPanel is kept for the
+// cap orders' history should delivery ever come back.
+const ADMIN_TABS = ["products", "orders", "details"] as const;
 type AdminTab = (typeof ADMIN_TABS)[number];
 
 function AdminConsole({ email }: { email: string }) {
@@ -235,7 +238,7 @@ function AdminConsole({ email }: { email: string }) {
               tab === name ? "border-signal text-signal" : "border-transparent text-muted",
             )}
           >
-            {name === "details" ? "order details" : name}
+            {name === "details" ? "booking details" : name === "products" ? "tickets" : name}
           </button>
         ))}
       </nav>
@@ -244,7 +247,6 @@ function AdminConsole({ email }: { email: string }) {
         {tab === "products" && <ProductsPanel />}
         {tab === "orders" && <OrdersPanel />}
         {tab === "details" && <OrderDetailsPanel />}
-        {tab === "shipping" && <ShippingPanel />}
       </div>
     </div>
   );
@@ -265,9 +267,13 @@ function ProductsPanel() {
 
   if (!products) return <p className="font-sans text-sm text-muted">Loading…</p>;
 
+  // Only what the site sells. The caps stay in the database, switched off,
+  // because past orders point at them -- but there is nothing to manage.
+  const current = products.filter((product) => isProductSlug(product.slug));
+
   return (
     <div className="flex flex-col gap-6">
-      {products.map((product) => (
+      {current.map((product) => (
         <ProductRow key={product.slug} product={product} onSaved={reload} />
       ))}
     </div>
