@@ -1,38 +1,20 @@
 /**
- * The header.
+ * The header: the red ticker across the top, then the wordmark, the section
+ * links and the one action anybody came here for -- GET TICKETS.
  *
- * Two bars: a thin inverted announcement strip in Arabic across the top, then
- * the wordmark on the left and the cart on the right.
- *
- * There is no navigation. The site is one page with two caps on it, and
- * scrolling reaches everything a link would have. That also means no mobile
- * menu button -- a hamburger that opens an empty panel is worse than no
- * hamburger. TRACK ORDER and FAQ live in the footer, where somebody chasing an
- * order will look for them.
- *
- * To put navigation back, add entries to NAV in lib/catalog/copy.ts and the
- * list below renders again.
+ * There is no cart. A booking is one line, a seat count, chosen on the ticket
+ * itself and taken straight to the checkout.
  */
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag } from "lucide-react";
+import { Ticket } from "lucide-react";
 
-import { BRAND, NAV } from "@/lib/catalog/copy";
-import { useCart } from "@/lib/cart/store";
+import { BRAND, NAV, UI } from "@/lib/catalog/copy";
+import { Ticker } from "@/components/home-sections";
 
 export function SiteHeader() {
-  const cart = useCart();
-
   return (
     <>
-      {/* The inverted strip. Arabic, centred, quiet. It deliberately does not
-          repeat the hero headline sitting just below it. */}
-      <div
-        lang="ar"
-        dir="rtl"
-        className="border-b border-border bg-foreground px-4 py-2 text-center font-arabic text-[11px] text-background"
-      >
-        كمية محدودة
-      </div>
+      <Ticker />
 
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-5 px-5 sm:px-8 lg:h-20">
@@ -44,7 +26,6 @@ export function SiteHeader() {
             {BRAND.name}
           </Link>
 
-          {/* Empty today. Kept so that adding a link back is one array entry. */}
           {NAV.length > 0 && (
             <nav aria-label="Main" className="hidden md:block">
               <ul className="flex items-center gap-8 lg:gap-10">
@@ -73,25 +54,14 @@ export function SiteHeader() {
             </nav>
           )}
 
-          <button
-            type="button"
-            onClick={cart.open}
-            className="relative flex h-11 shrink-0 items-center gap-2 px-3 transition-colors hover:text-signal"
-            aria-label={`Cart, ${cart.count} item${cart.count === 1 ? "" : "s"}`}
+          <Link
+            to="/"
+            hash="tickets"
+            className="control flex h-11 shrink-0 items-center gap-2 bg-poster px-4 text-poster-foreground transition-colors hover:bg-foreground"
           >
-            <ShoppingBag className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-            <span className="label hidden sm:inline">Cart</span>
-            {/* Rendered only once the stored cart has been read, so the
-                server-rendered header and the hydrated one agree. */}
-            {cart.ready && cart.count > 0 && (
-              <span
-                className="absolute right-1 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-signal px-1 font-mono text-[10px] leading-none text-signal-foreground"
-                aria-hidden
-              >
-                {cart.count}
-              </span>
-            )}
-          </button>
+            <Ticket className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+            {UI.getTickets}
+          </Link>
         </div>
       </header>
     </>

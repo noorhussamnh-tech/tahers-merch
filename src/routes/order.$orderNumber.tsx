@@ -1,5 +1,8 @@
 /**
- * Order confirmation.
+ * Booking confirmation -- and the ticket itself.
+ *
+ * The booking code on this page is what gets somebody through the door, so it
+ * is drawn as a ticket: the event, the name, the seat count, the code large.
  *
  * Reached twice: straight from checkout, and again when Paymob sends the
  * browser back. The second time is why nothing on this page may be taken as
@@ -7,7 +10,7 @@
  * anyone else. The payment status shown is read from the database, where only
  * a verified webhook can have written "paid".
  *
- * The name and address come from the browser's own record of the checkout it
+ * The name comes from the browser's own record of the checkout it
  * just completed. When that is gone, the page shows the payment state and
  * sends the customer to tracking, which asks for their mobile number.
  */
@@ -20,14 +23,14 @@ import { getOrderStatus, type OrderStatus } from "@/lib/api/order";
 import { loadInstapayAccount, type InstapayAccount } from "@/lib/api/catalog";
 import { recallOrder } from "@/lib/cart/confirmation";
 import { SiteFooter } from "@/components/home-sections";
-import { UI } from "@/lib/catalog/copy";
+import { EVENT, TBA, UI } from "@/lib/catalog/copy";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus, PlacedOrder } from "@/lib/domain/types";
 
 export const Route = createFileRoute("/order/$orderNumber")({
   head: () => ({
     meta: [
-      { title: "Your order | Taher's Merch" },
+      { title: "Your ticket | الحرب العالمية الثالثة" },
       // Never indexed: the URL contains an order number.
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -54,69 +57,60 @@ function OrderPage() {
   return (
     <>
       <div className="mx-auto max-w-3xl px-5 py-16 md:px-10 md:py-24">
-        <p className="eyebrow">Order confirmed</p>
+        <p className="label-sm text-poster">
+          {status.paymentStatus === "paid" ? "Booking confirmed" : "Booking received"}
+        </p>
 
-        <h1 className="mt-5 font-display text-headline text-foreground">
-          Your order has been confirmed.
+        <h1 className="mt-4 font-display text-headline text-foreground">
+          {status.paymentStatus === "paid" ? "You're in." : "Your seats are held."}
         </h1>
 
-        <div className="mt-10 border border-border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-5">
+        {/* The ticket. */}
+        <div className="ticket-edge mt-10 grid border border-foreground bg-card sm:grid-cols-[1fr_auto_13rem]">
+          <div dir="rtl" className="p-6 text-right sm:p-8">
+            <p className="font-headline text-lg text-poster">{EVENT.kicker}</p>
+            <p className="headline-ar mt-1 text-4xl">{EVENT.title}</p>
+            <p className="mt-2 font-arabic text-sm text-muted">{EVENT.occasion}</p>
+
+            <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-border pt-4 font-arabic text-sm">
+              <TicketFact label="اليوم" value={EVENT.dateLine} />
+              <TicketFact label="المكان" value={EVENT.venue ?? TBA} />
+              <TicketFact label="الأبواب" value={EVENT.doors ?? TBA} />
+            </dl>
+
+            {remembered && (
+              <p className="mt-5 font-arabic text-base">
+                <span className="text-muted">باسم: </span>
+                <span className="font-semibold">{remembered.customerName}</span>
+              </p>
+            )}
+          </div>
+
+          <div className="perforation hidden sm:block" aria-hidden />
+          <div className="mx-6 border-t border-dashed border-border sm:hidden" aria-hidden />
+
+          <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
             <div>
-              <p className="eyebrow">Order number</p>
-              <p className="mt-1 font-sans text-lg tracking-wide text-foreground">
+              <p className="label-sm text-muted">Booking code</p>
+              <p className="mt-1 select-all font-mono text-xl tracking-wide text-foreground">
                 {status.orderNumber}
               </p>
             </div>
+            <div>
+              <p className="label-sm text-muted">Admits</p>
+              <p className="mt-1 font-mono text-xl">{seats(status.lines)}</p>
+            </div>
             <PaymentBadge method={status.paymentMethod} status={status.paymentStatus} />
           </div>
-
-          <ul className="flex flex-col gap-4 border-b border-border px-6 py-6">
-            {status.lines.map((line) => (
-              <li key={line.slug} className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <span
-                    dir="rtl"
-                    className="block font-arabic text-base leading-snug text-foreground"
-                  >
-                    {line.name}
-                  </span>
-                  <span className="font-sans text-xs text-muted">× {line.quantity}</span>
-                </div>
-                <span className="shrink-0 font-sans text-sm text-foreground">
-                  {formatEGP(line.lineTotal)}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <dl className="flex flex-col gap-3 border-b border-border px-6 py-5 font-sans text-sm">
-            <SummaryRow label="Subtotal" value={formatEGP(status.subtotal)} />
-            {status.discount > 0 && (
-              <SummaryRow label="Discount" value={`− ${formatEGP(status.discount)}`} />
-            )}
-            <SummaryRow label="Shipping" value={formatEGP(status.shippingFee)} />
-          </dl>
-
-          <div className="flex items-baseline justify-between px-6 py-5">
-            <span className="control text-foreground">Total</span>
-            <span className="font-sans text-xl text-foreground">{formatEGP(status.total)}</span>
-          </div>
-
-          {remembered && (
-            <div className="border-t border-border px-6 py-5">
-              <p className="eyebrow">Delivering to</p>
-              <p className="mt-2 font-sans text-sm leading-relaxed text-foreground">
-                {remembered.customerName}
-                <br />
-                {remembered.address.street}, Building {remembered.address.building}, Floor{" "}
-                {remembered.address.floor}, Apt {remembered.address.apartment}
-                <br />
-                {remembered.address.city}, {remembered.address.governorate}
-              </p>
-            </div>
-          )}
         </div>
+
+        <dl className="mt-6 flex flex-col gap-3 border-b border-border pb-5 font-sans text-sm">
+          <SummaryRow label="Tickets" value={formatEGP(status.subtotal)} />
+          {status.discount > 0 && (
+            <SummaryRow label="Discount" value={`− ${formatEGP(status.discount)}`} />
+          )}
+          <SummaryRow label="Total" value={formatEGP(status.total)} />
+        </dl>
 
         <PaymentGuidance
           method={status.paymentMethod}
@@ -132,7 +126,6 @@ function OrderPage() {
           </Button>
           <Link
             to="/"
-            hash="shop"
             className="control text-muted underline underline-offset-4 transition-colors hover:text-signal"
           >
             {UI.continueShopping}
@@ -140,13 +133,28 @@ function OrderPage() {
         </div>
 
         <p className="mt-8 font-sans text-xs leading-relaxed text-muted">
-          Keep your order number. Tracking an order needs both the order number and the mobile
-          number it was placed with.
+          Screenshot this ticket. At the door you will need the booking code and the mobile number
+          you booked with.
         </p>
       </div>
 
       <SiteFooter />
     </>
+  );
+}
+
+/** "2 people", from the booking's lines. */
+function seats(lines: readonly { quantity: number }[]): string {
+  const count = lines.reduce((total, line) => total + line.quantity, 0);
+  return count === 1 ? "1 person" : `${count} people`;
+}
+
+function TicketFact({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 font-semibold leading-snug">{value}</dd>
+    </div>
   );
 }
 
@@ -178,7 +186,7 @@ function PaymentBadge({
   return (
     <span
       className={cn(
-        "border px-3 py-1.5 font-sans text-[11px] uppercase tracking-[0.14em]",
+        "self-start border px-3 py-1.5 font-sans text-[11px] uppercase tracking-[0.14em]",
         status === "paid" && "border-success text-success",
         status === "pending" && "border-border text-muted",
         (status === "failed" || status === "cancelled") && "border-error text-error",
@@ -259,7 +267,7 @@ function PaymentGuidance({
         </p>
         <p className="mt-2 font-sans text-xs leading-relaxed text-muted">
           A payment can take a minute to confirm. Refresh this page shortly. If it stays pending,
-          nothing has been charged and you can order again.
+          nothing has been charged and you can book again.
         </p>
       </div>
     );
@@ -271,11 +279,10 @@ function PaymentGuidance({
         لم يتم الدفع.
       </p>
       <p className="mt-2 font-sans text-xs leading-relaxed text-muted">
-        Nothing has been charged and the caps have been released back into stock. You can place the
-        order again.
+        Nothing has been charged and the seats have been released. You can book again.
       </p>
       <Button asChild variant="outline" size="sm" className="mt-4">
-        <Link to="/" hash="shop">
+        <Link to="/" hash="tickets">
           {UI.tryAgain}
         </Link>
       </Button>
@@ -286,9 +293,9 @@ function PaymentGuidance({
 function UnknownOrder() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-8 px-5 text-center">
-      <p className="font-display text-headline text-foreground">We could not find that order.</p>
+      <p className="font-display text-headline text-foreground">We could not find that booking.</p>
       <p className="font-sans text-sm text-muted">
-        Check the order number, or look it up with your mobile number.
+        Check the booking code, or look it up with your mobile number.
       </p>
       <Button asChild>
         <Link to="/track">{UI.trackOrder}</Link>
@@ -331,10 +338,10 @@ function InstapayInstructions({
     return (
       <div className="mt-8 border border-success/40 bg-card p-5">
         <p dir="rtl" className="font-arabic text-base leading-loose text-success">
-          تم تأكيد التحويل. طلبك في طريقه.
+          تم تأكيد التحويل. نشوفك يوم ٢٦ ديسمبر.
         </p>
         <p className="mt-2 font-sans text-xs leading-relaxed text-muted">
-          We have received your transfer. Nothing further is needed from you.
+          We have received your transfer. Your booking is confirmed.
         </p>
       </div>
     );
@@ -344,8 +351,8 @@ function InstapayInstructions({
     return (
       <div className="mt-8 border border-error/40 bg-card p-5">
         <p className="font-sans text-sm leading-relaxed text-foreground">
-          Your order is saved, but the transfer details are not available on this page right now.
-          Please get in touch with your order number, {orderNumber}, and we will send them to you.
+          Your booking is saved, but the transfer details are not available on this page right now.
+          Please get in touch with your booking code, {orderNumber}, and we will send them to you.
         </p>
       </div>
     );
@@ -353,7 +360,7 @@ function InstapayInstructions({
 
   return (
     <div className="mt-8 border border-signal/40 bg-card p-6">
-      <p className="control text-signal">Send the transfer to complete your order</p>
+      <p className="control text-signal">Send the transfer to confirm your booking</p>
 
       <dl className="mt-5 flex flex-col gap-4">
         <div>
@@ -379,18 +386,18 @@ function InstapayInstructions({
             {orderNumber}
           </dd>
           <dd className="mt-1 font-sans text-xs text-muted">
-            It is how we match your transfer to your order.
+            It is how we match your transfer to your booking.
           </dd>
         </div>
       </dl>
 
       <p className="mt-5 border-t border-border pt-4 font-sans text-xs leading-relaxed text-muted">
-        Your cap is held for you. It ships once we have confirmed the transfer — usually the same
-        day. You can check the status any time on the tracking page.
+        Your seats are held. The booking is confirmed once we have checked the transfer — usually
+        the same day. You can check its status any time with {UI.trackOrder.toLowerCase()}.
       </p>
 
       <p dir="rtl" className="mt-3 font-arabic text-sm leading-loose text-muted">
-        الكاب محجوز باسمك. يُشحن بعد تأكيد التحويل.
+        مقاعدك محجوزة باسمك. الحجز يتأكد بعد ما نراجع التحويل.
       </p>
     </div>
   );

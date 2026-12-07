@@ -20,13 +20,6 @@ export interface OrderNotification {
   readonly orderNumber: string;
   readonly customerName: string;
   readonly customerMobile: string;
-  readonly governorate: string;
-  readonly city: string;
-  readonly street: string;
-  readonly building: string;
-  readonly floor: string;
-  readonly apartment: string;
-  readonly notes?: string | undefined;
   readonly total: number;
   readonly paymentMethod: "cod" | "paymob" | "instapay";
   readonly lines: readonly { name: string; quantity: number }[];
@@ -68,14 +61,8 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
     order.paymentMethod === "cod"
       ? `Cash on delivery — <strong>collect ${egp(order.total)}</strong>`
       : order.paymentMethod === "instapay"
-        ? `Instapay — <strong style="color:#7d252a;">NOT PAID YET (${egp(order.total)})</strong>. Check the transfer arrived, mark it paid in /admin, and do not ship until you have.`
+        ? `Instapay — <strong style="color:#7d252a;">NOT PAID YET (${egp(order.total)})</strong>. Check the transfer arrived and mark it paid in /admin. The booking is not valid at the door until you have.`
         : `Paid online — ${egp(order.total)}`;
-
-  const address = [
-    `${escapeHtml(order.street)}, Building ${escapeHtml(order.building)}`,
-    `Floor ${escapeHtml(order.floor)}, Apt ${escapeHtml(order.apartment)}`,
-    `${escapeHtml(order.city)}, ${escapeHtml(order.governorate)}`,
-  ].join("<br />");
 
   const row = (label: string, value: string) =>
     `<tr>
@@ -88,28 +75,26 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
     // act on it right now is here.
     subject:
       order.paymentMethod === "instapay"
-        ? `New order ${order.orderNumber} — ${egp(order.total)} — AWAITING TRANSFER — ${order.city}`
-        : `New order ${order.orderNumber} — ${egp(order.total)} — ${order.city}`,
+        ? `New booking ${order.orderNumber} — ${egp(order.total)} — AWAITING TRANSFER`
+        : `New booking ${order.orderNumber} — ${egp(order.total)}`,
     html: `<!doctype html>
 <html><body style="margin:0;padding:24px;background:#f5f0e6;font-family:-apple-system,'Segoe UI',sans-serif;">
   <div style="max-width:560px;margin:0 auto;background:#fffdf8;border:1px solid #cfc6b9;">
     <div style="background:#17130f;color:#f5f0e6;padding:16px 24px;">
       <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;">Taher&#39;s Merch</div>
-      <div style="font-size:20px;margin-top:4px;">New order ${escapeHtml(order.orderNumber)}</div>
+      <div style="font-size:20px;margin-top:4px;">New booking ${escapeHtml(order.orderNumber)}</div>
     </div>
     <table style="width:100%;border-collapse:collapse;padding:24px;" cellpadding="0" cellspacing="0">
       <tbody style="display:table;width:100%;padding:8px 24px 24px;">
-        ${row("Items", items)}
+        ${row("Tickets", items)}
         ${row("Payment", payment)}
         ${row("Customer", escapeHtml(order.customerName))}
         ${row("Phone", `<a href="tel:${escapeHtml(order.customerMobile)}" style="color:#7d252a;">${escapeHtml(order.customerMobile)}</a>`)}
-        ${row("Deliver to", address)}
-        ${order.notes ? row("Notes", escapeHtml(order.notes)) : ""}
       </tbody>
     </table>
     <div style="padding:16px 24px;border-top:1px solid #cfc6b9;font-size:12px;color:#756c62;">
-      Mark it shipped in /admin once the courier has it, or the customer&#39;s
-      tracking page will still say &ldquo;Order placed&rdquo;.
+      At the door, look the booking up in /admin by its code or the mobile
+      number, and mark it as attended.
     </div>
   </div>
 </body></html>`,

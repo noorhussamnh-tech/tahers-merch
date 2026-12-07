@@ -104,7 +104,8 @@ export interface PlacedOrder {
   readonly shippingFee: Piastres;
   readonly discount: Piastres;
   readonly total: Piastres;
-  readonly address: DeliveryAddress;
+  /** Null for a ticket booking: nothing is delivered. */
+  readonly address: DeliveryAddress | null;
   readonly customerName: string;
   /** Present only when the order needs the customer sent to Paymob. */
   readonly checkoutUrl?: string;

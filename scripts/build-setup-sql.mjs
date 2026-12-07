@@ -23,16 +23,18 @@ const header = `-- =============================================================
 -- ONE file. Paste the whole thing into the Supabase SQL Editor and press Run.
 --
 -- It is every migration (${files[0].slice(0, 4)}–${files.at(-1).slice(0, 4)}) concatenated in order, so you do not have
--- to run eight files by hand. Running it on a FRESH project is safe.
+-- to run every file by hand. Running it on a FRESH project is safe.
 --
 -- What it creates:
---   · the two caps, at 1,400.00 EGP, 20 in stock each, BOTH INACTIVE
+--   · the launch-night ticket, 600.00 EGP, 0 seats, INACTIVE
+--   · the two original caps, deactivated (kept for their past orders)
 --   · all 27 governorates with free delivery
 --   · orders, order items, status history, payment ledger, rate limits
 --   · row-level security so the public can read the shop and nothing else
 --   · the checkout, tracking, payment and admin functions
 --
--- The shop cannot sell anything until you activate the caps in /admin.
+-- Nothing is on sale until you set the seat count and activate the ticket
+-- in /admin.
 -- That is deliberate.
 --
 -- Generated from supabase/migrations/. Regenerate with:
@@ -62,8 +64,8 @@ const footer = `
 -- 2. Turn OFF public sign-ups:
 --    Authentication -> Providers -> Email -> untick "Enable sign-ups".
 --
--- Then open /admin on your deployed site, sign in, and activate the caps when
--- you are ready to open the shop.
+-- Then open /admin on your deployed site, sign in, set the ticket's seat count
+-- and activate it when you are ready to open bookings.
 -- ===========================================================================
 `;
 

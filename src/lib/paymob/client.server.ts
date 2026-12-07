@@ -64,7 +64,11 @@ export interface IntentionRequest {
   readonly amountPiastres: number;
   readonly orderNumber: string;
   readonly customer: { fullName: string; mobile: string; email?: string | undefined };
-  readonly address: { governorate: string; city: string; street: string; building: string };
+  /**
+   * Null for a ticket booking, which has no address. Paymob still demands the
+   * billing fields, so they are sent as "NA", its documented placeholder.
+   */
+  readonly address: { governorate: string; city: string; street: string; building: string } | null;
   readonly items: readonly { name: string; amountPiastres: number; quantity: number }[];
   /** Where Paymob sends the browser back to when the customer is done. */
   readonly redirectionUrl: string;
@@ -120,10 +124,10 @@ export async function createIntention(request: IntentionRequest): Promise<Intent
       phone_number: request.customer.mobile,
       email: request.customer.email ?? "",
       country: "EG",
-      state: request.address.governorate,
-      city: request.address.city,
-      street: request.address.street,
-      building: request.address.building,
+      state: request.address?.governorate ?? "NA",
+      city: request.address?.city ?? "NA",
+      street: request.address?.street ?? "NA",
+      building: request.address?.building ?? "NA",
       // Paymob rejects an omitted field in billing_data; "NA" is its own
       // documented placeholder for one it does not need.
       apartment: "NA",

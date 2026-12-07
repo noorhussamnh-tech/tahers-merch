@@ -126,7 +126,7 @@ async function processProduct(slug) {
 async function main() {
   await mkdir(PRODUCTS_DIR, { recursive: true });
 
-  const slugs = ["taiwan", "al-adou"];
+  const slugs = ["launch-ticket"];
   let total = 0;
 
   for (const slug of slugs) {

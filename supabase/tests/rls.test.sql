@@ -197,7 +197,7 @@ do $$
 begin
   perform assert(tc_is_admin(), 'the admin is recognised');
   perform assert((select count(*) from tc_orders) = 1, 'an admin can read orders');
-  perform assert((select count(*) from tc_products) = 2, 'an admin sees inactive products too');
+  perform assert((select count(*) from tc_products) = 3, 'an admin sees inactive products too: two caps and the ticket');
 
   perform assert(expect_error($q$ select tc_admin_orders() $q$) is null, 'an admin can list orders');
 end;

@@ -38,17 +38,16 @@ function buildMessage(order: OrderNotification): string {
     order.paymentMethod === "cod"
       ? `💵 Cash on delivery — collect ${amount}`
       : order.paymentMethod === "instapay"
-        ? `🏦 Instapay — ${amount} <b>NOT PAID YET</b>. Confirm the transfer before shipping.`
+        ? `🏦 Instapay — ${amount} <b>NOT PAID YET</b>. Confirm the transfer in /admin.`
         : `💳 Paid online — ${amount}`;
 
   return [
-    `🧢 <b>New order ${escapeHtml(order.orderNumber)}</b>`,
+    `🎟️ <b>New booking ${escapeHtml(order.orderNumber)}</b>`,
     "",
     items,
     "",
     `👤 ${escapeHtml(order.customerName)}`,
     `📞 ${escapeHtml(order.customerMobile)}`,
-    `📍 ${escapeHtml(order.city)}, ${escapeHtml(order.governorate)}`,
     "",
     payment,
   ].join("\n");

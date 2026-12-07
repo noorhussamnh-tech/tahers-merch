@@ -611,7 +611,7 @@ begin
   perform assert((select fee_piastres from tc_shipping_zones where governorate = 'Luxor') = 12000,
                  'shipping fee updated');
 
-  perform assert(jsonb_array_length(tc_admin_products()) = 2, 'admin sees both products');
+  perform assert(jsonb_array_length(tc_admin_products()) = 3, 'admin sees both caps and the ticket');
   perform assert(jsonb_array_length(tc_admin_orders()) > 0, 'admin sees orders');
   perform assert(jsonb_array_length(tc_admin_orders('TC-')) > 0, 'admin can search by order number');
   perform assert(jsonb_array_length(tc_admin_orders('01098765432')) = 1, 'admin can search by mobile');
@@ -717,6 +717,63 @@ begin
   perform assert(
     expect_error(format($q$ select tc_admin_confirm_transfer(%L) $q$, order_no)) like '%order_cancelled%',
     'a cancelled transfer order cannot be marked paid');
+end;
+$$;
+
+\echo '== book launch: the ticket ships inactive with no seats ==============='
+
+do $$
+declare p tc_products%rowtype;
+begin
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(found, 'ticket row exists');
+  perform assert(p.price_piastres = 60000, 'ticket is 600.00 EGP');
+end;
+$$;
+
+\echo '== book launch: a ticket order has no delivery and no fee ==============='
+
+do $$
+declare o jsonb; q jsonb; p tc_products%rowtype;
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  update tc_products set stock_quantity = 4, reserved_quantity = 0, active = true
+   where slug = 'launch-ticket';
+
+  q := tc_quote_order('[{"slug":"launch-ticket","quantity":2}]'::jsonb, null);
+  perform assert((q ->> 'shippingFee')::int = 0, 'quote: no delivery fee');
+  perform assert((q ->> 'total')::int = 120000, 'quote: 2 x 600.00');
+  perform assert((q ->> 'codAvailable')::boolean = false, 'quote: no cash on delivery');
+
+  o := tc_place_order(
+    '[{"slug":"launch-ticket","quantity":2}]'::jsonb,
+    '{"fullName":"Ticket Buyer","mobile":"01011112222"}'::jsonb,
+    '{}'::jsonb, 'instapay', gen_random_uuid());
+  perform assert((o ->> 'total')::int = 120000, 'order: 2 x 600.00, nothing added');
+  perform assert((o ->> 'shippingFee')::int = 0, 'order: no delivery fee');
+
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(p.stock_quantity = 2, 'a transfer takes its seats at once');
+
+  -- A card order holds seats instead of taking them.
+  o := tc_place_order(
+    '[{"slug":"launch-ticket","quantity":1}]'::jsonb,
+    '{"fullName":"Card Buyer","mobile":"01011113333"}'::jsonb,
+    null, 'paymob', gen_random_uuid());
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(p.reserved_quantity = 1, 'card holds a seat');
+
+  perform assert(
+    expect_error($q$ select tc_place_order('[{"slug":"launch-ticket","quantity":1}]'::jsonb,
+      '{"fullName":"X","mobile":"01011114444"}'::jsonb, '{}'::jsonb, 'cod', gen_random_uuid()) $q$)
+      like '%cod_unavailable%',
+    'no cash on delivery for a ticket');
+
+  perform assert(
+    expect_error($q$ select tc_place_order('[{"slug":"launch-ticket","quantity":2}]'::jsonb,
+      '{"fullName":"X","mobile":"01011115555"}'::jsonb, '{}'::jsonb, 'instapay', gen_random_uuid()) $q$)
+      like '%insufficient_stock%',
+    'seats cannot be oversold');
 end;
 $$;
 

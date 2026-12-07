@@ -9,8 +9,8 @@ import {
 } from "./totals";
 import type { ShippingZone } from "./types";
 
-const CAP = priceLine("taiwan", "تايوان يا ريس", 75_000, 2);
-const OTHER = priceLine("al-adou", "العدو ليس بهذه القوة", 80_000, 1);
+const CAP = priceLine("launch-ticket", "تذكرة", 75_000, 2);
+const OTHER = priceLine("launch-ticket", "تذكرة أخرى", 80_000, 1);
 
 const ZONES: ShippingZone[] = [
   { governorate: "Cairo", fee: 6_000, codAvailable: true, minDays: 2, maxDays: 4 },
@@ -24,7 +24,7 @@ describe("priceLine", () => {
   });
 
   it("refuses a price that is not whole piastres", () => {
-    expect(() => priceLine("taiwan", "x", 750.5, 1)).toThrow(/Unit price/);
+    expect(() => priceLine("launch-ticket", "x", 750.5, 1)).toThrow(/Unit price/);
   });
 });
 

@@ -5,18 +5,19 @@ import { MAX_QUANTITY_PER_LINE } from "@/lib/domain/validation";
 
 describe("sanitizeStoredCart", () => {
   it("keeps a well-formed cart", () => {
-    expect(sanitizeStoredCart([{ slug: "taiwan", quantity: 2 }])).toEqual([
-      { slug: "taiwan", quantity: 2 },
+    expect(sanitizeStoredCart([{ slug: "launch-ticket", quantity: 2 }])).toEqual([
+      { slug: "launch-ticket", quantity: 2 },
     ]);
   });
 
-  it("keeps both caps", () => {
+  it("drops a cap left in a cart from before the shop sold tickets", () => {
     expect(
       sanitizeStoredCart([
         { slug: "taiwan", quantity: 1 },
         { slug: "al-adou", quantity: 2 },
+        { slug: "launch-ticket", quantity: 2 },
       ]),
-    ).toHaveLength(2);
+    ).toEqual([{ slug: "launch-ticket", quantity: 2 }]);
   });
 
   it("drops a product this shop does not sell", () => {
@@ -24,38 +25,38 @@ describe("sanitizeStoredCart", () => {
   });
 
   it("clamps a quantity somebody edited upwards", () => {
-    expect(sanitizeStoredCart([{ slug: "taiwan", quantity: 9999 }])).toEqual([
-      { slug: "taiwan", quantity: MAX_QUANTITY_PER_LINE },
+    expect(sanitizeStoredCart([{ slug: "launch-ticket", quantity: 9999 }])).toEqual([
+      { slug: "launch-ticket", quantity: MAX_QUANTITY_PER_LINE },
     ]);
   });
 
   it("raises a zero or negative quantity to one", () => {
-    expect(sanitizeStoredCart([{ slug: "taiwan", quantity: 0 }])).toEqual([
-      { slug: "taiwan", quantity: 1 },
+    expect(sanitizeStoredCart([{ slug: "launch-ticket", quantity: 0 }])).toEqual([
+      { slug: "launch-ticket", quantity: 1 },
     ]);
-    expect(sanitizeStoredCart([{ slug: "taiwan", quantity: -5 }])).toEqual([
-      { slug: "taiwan", quantity: 1 },
+    expect(sanitizeStoredCart([{ slug: "launch-ticket", quantity: -5 }])).toEqual([
+      { slug: "launch-ticket", quantity: 1 },
     ]);
   });
 
   it("drops a fractional quantity rather than rounding it", () => {
-    expect(sanitizeStoredCart([{ slug: "taiwan", quantity: 1.5 }])).toEqual([]);
+    expect(sanitizeStoredCart([{ slug: "launch-ticket", quantity: 1.5 }])).toEqual([]);
   });
 
   it("folds a duplicated slug to one line", () => {
     expect(
       sanitizeStoredCart([
-        { slug: "taiwan", quantity: 1 },
-        { slug: "taiwan", quantity: 3 },
+        { slug: "launch-ticket", quantity: 1 },
+        { slug: "launch-ticket", quantity: 3 },
       ]),
-    ).toEqual([{ slug: "taiwan", quantity: 1 }]);
+    ).toEqual([{ slug: "launch-ticket", quantity: 1 }]);
   });
 
   it("keeps nothing but slug and quantity, so a smuggled price is not read", () => {
     const [line] = sanitizeStoredCart([
-      { slug: "taiwan", quantity: 1, unitPrice: 1, total: 1, price: 0 },
+      { slug: "launch-ticket", quantity: 1, unitPrice: 1, total: 1, price: 0 },
     ]);
-    expect(line).toEqual({ slug: "taiwan", quantity: 1 });
+    expect(line).toEqual({ slug: "launch-ticket", quantity: 1 });
     expect(Object.keys(line!)).toEqual(["slug", "quantity"]);
   });
 
@@ -68,14 +69,14 @@ describe("sanitizeStoredCart", () => {
     expect(sanitizeStoredCart([null, undefined, 42, "x", []])).toEqual([]);
     expect(sanitizeStoredCart([{}])).toEqual([]);
     expect(sanitizeStoredCart([{ slug: 5, quantity: "two" }])).toEqual([]);
-    expect(sanitizeStoredCart([{ slug: "taiwan" }])).toEqual([]);
+    expect(sanitizeStoredCart([{ slug: "launch-ticket" }])).toEqual([]);
     expect(sanitizeStoredCart([{ quantity: 1 }])).toEqual([]);
   });
 
   it("keeps the good lines from a partly corrupt cart", () => {
-    expect(sanitizeStoredCart([{ slug: "bad" }, { slug: "taiwan", quantity: 2 }, null])).toEqual([
-      { slug: "taiwan", quantity: 2 },
-    ]);
+    expect(
+      sanitizeStoredCart([{ slug: "bad" }, { slug: "launch-ticket", quantity: 2 }, null]),
+    ).toEqual([{ slug: "launch-ticket", quantity: 2 }]);
   });
 });
 

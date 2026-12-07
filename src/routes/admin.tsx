@@ -545,18 +545,29 @@ function OrderCard({ order, onChanged }: { order: AdminOrder; onChanged: () => v
           </p>
         </div>
 
-        <div>
-          <p className="eyebrow">Deliver to</p>
-          <p className="mt-2 font-sans text-sm leading-relaxed text-foreground">
-            {order.address["street"]}, Building {order.address["building"]}, Floor{" "}
-            {order.address["floor"]}, Apt {order.address["apartment"]}
-            <br />
-            {order.address["city"]}, {order.address["governorate"]}
-          </p>
-          {order.address["notes"] && (
-            <p className="mt-2 font-sans text-xs text-muted">Note: {order.address["notes"]}</p>
-          )}
-        </div>
+        {/* A ticket booking has no address; only the old cap orders do. */}
+        {order.address["governorate"] ? (
+          <div>
+            <p className="eyebrow">Deliver to</p>
+            <p className="mt-2 font-sans text-sm leading-relaxed text-foreground">
+              {order.address["street"]}, Building {order.address["building"]}, Floor{" "}
+              {order.address["floor"]}, Apt {order.address["apartment"]}
+              <br />
+              {order.address["city"]}, {order.address["governorate"]}
+            </p>
+            {order.address["notes"] && (
+              <p className="mt-2 font-sans text-xs text-muted">Note: {order.address["notes"]}</p>
+            )}
+          </div>
+        ) : (
+          <div>
+            <p className="eyebrow">Ticket booking</p>
+            <p className="mt-2 font-sans text-sm leading-relaxed text-foreground">
+              Admits {order.lines.reduce((n, line) => n + line.quantity, 0)}. At the door, set the
+              status to Delivered once they are in.
+            </p>
+          </div>
+        )}
       </div>
 
       <ul className="mt-5 flex flex-col gap-2 border-t border-border pt-5">

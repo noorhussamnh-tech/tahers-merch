@@ -16,8 +16,8 @@ import { z } from "zod";
 import { GOVERNORATES, normalizeEgyptianMobile } from "./egypt";
 import { PRODUCT_SLUGS } from "@/lib/catalog/products";
 
-/** Nobody needs more than this many of a limited-run cap, and it caps abuse. */
-export const MAX_QUANTITY_PER_LINE = 5;
+/** Tickets per booking. Enough for a group of friends, and it caps abuse. */
+export const MAX_QUANTITY_PER_LINE = 6;
 
 const trimmed = (max: number) => z.string().trim().max(max);
 
@@ -60,7 +60,7 @@ export const deliveryAddressSchema = z.object({
 });
 
 export const customerSchema = z.object({
-  fullName: trimmed(120).min(2, "Enter the full name for delivery."),
+  fullName: trimmed(120).min(2, "Enter the name the booking should be under."),
   mobile: mobileSchema,
   // Optional by the brief. An empty string is treated as absent rather than
   // as an invalid address, because a browser submits "" for an untouched field.
@@ -71,10 +71,20 @@ export const customerSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  items: z.array(cartLineSchema).min(1, "Your cart is empty.").max(PRODUCT_SLUGS.length),
+  items: z.array(cartLineSchema).min(1, "Choose how many tickets first.").max(PRODUCT_SLUGS.length),
   customer: customerSchema,
-  address: deliveryAddressSchema,
-  paymentMethod: z.enum(["paymob", "cod", "instapay"]),
+  /*
+   * Tickets are not delivered, so a booking carries no address. The schema
+   * still exists for the caps' historical orders and the admin views of them;
+   * it is simply not part of a new checkout any more.
+   */
+  /*
+   * No cash on delivery: there is nothing to deliver and nobody to collect
+   * at the door. The database refuses `cod` for an address-less order too.
+   */
+  paymentMethod: z.enum(["paymob", "instapay"], {
+    errorMap: () => ({ message: "Choose how to pay." }),
+  }),
   discountCode: trimmed(40).optional(),
   acceptedTerms: z.literal(true, {
     errorMap: () => ({ message: "You must accept the terms to place an order." }),
@@ -94,7 +104,7 @@ export const trackingSchema = z.object({
   orderNumber: z
     .string()
     .trim()
-    .min(1, "Enter your order number.")
+    .min(1, "Enter your booking code.")
     .max(32)
     // Case-insensitive: order numbers are printed uppercase but customers
     // retype them in whatever case their keyboard is in.

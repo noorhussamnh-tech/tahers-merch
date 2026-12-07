@@ -1,6 +1,6 @@
-# Taher Caps
+# Taher's launch-night tickets
 
-A shop that sells two caps.
+Originally a shop for two caps; it now sells tickets to the launch night of Taher's novel. **Start with [docs/TICKETS.md](docs/TICKETS.md)** — the rest of this README describes the original cap shop and is kept for its architecture notes.
 
 Both carry phrases by the Egyptian writer and creator Taher El Moataz Bellah —
 **«تايوان يا ريس»** and **«العدو ليس بهذه القوة»**. There is no third product,

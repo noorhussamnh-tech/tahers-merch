@@ -1,0 +1,37 @@
+# Launch-night tickets
+
+The shop now sells one thing: entry tickets to «الحرب العالمية الثالثة», the
+comedy night launching Taher's novel «الحرب العالمية الثانية» (Alaa Yassin ×
+Taher El Moataz Bellah, Saturday 26 December).
+
+## What changed
+
+- **Catalogue**: one product, `launch-ticket`, 600 EGP. The two caps are
+  deactivated by migration `0010_book_launch_tickets.sql`, not deleted, so
+  their past orders still resolve.
+- **Checkout**: name, mobile, optional email, seat count (max 6 per booking),
+  card (Paymob) or InstaPay. No address, no cash on delivery. The database
+  treats an order with no governorate as a ticket booking: zero delivery fee,
+  and `cod` is refused.
+- **Confirmation**: drawn as a ticket. The booking code (`TC-XXXXXXXX`) plus
+  the mobile number is what gets someone in.
+- **Find my booking** (`/track`): received → confirmed → attended.
+- `/product/*` links now redirect to `/#tickets`.
+
+## Go-live checklist
+
+1. **Database**: run `supabase/migrations/0010_book_launch_tickets.sql` in the
+   Supabase SQL editor (production project). It is idempotent.
+2. **Payments** (Abdellatif Olama's accounts): in Vercel → Project → Settings
+   → Environment Variables, set `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`,
+   `PAYMOB_INTEGRATION_ID_CARD`, `PAYMOB_HMAC_SECRET` from his Paymob
+   dashboard, and set the Paymob callback URL to
+   `https://tahers-merch.vercel.app/api/paymob/webhook` (see `PAYMOB.md`).
+   Set his InstaPay handle and account name in `/admin`. Redeploy.
+3. **Seats**: in `/admin`, set the ticket's stock to the venue capacity and
+   activate it.
+4. **Venue and doors time**: set `EVENT.venue` and `EVENT.doors` in
+   `src/lib/catalog/copy.ts`; until then the site says «يُعلن قريبًا».
+5. **At the door**: look bookings up in `/admin` by code or mobile; only
+   `paid` bookings are valid. Set the status to *Delivered* (shown to the
+   customer as *Attended*) once they are in.

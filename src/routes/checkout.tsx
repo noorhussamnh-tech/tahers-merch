@@ -1,9 +1,10 @@
 /**
- * Checkout.
+ * Ticket checkout.
  *
  * English throughout, because every field here is something a customer
- * operates. Compact: one column of fields on a phone, two on a desktop, with
- * the order summary beside them rather than hidden behind an accordion.
+ * operates. A ticket is not delivered, so the form asks for exactly what the
+ * door needs -- the name the booking is under and a mobile number -- plus how
+ * many seats and how to pay. No address, no cash on delivery.
  *
  * The totals on this page come from `quoteOrder`, which prices the cart
  * server-side. Nothing here computes a total from a price held in the
@@ -15,10 +16,11 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { CART_EMPTY, UI } from "@/lib/catalog/copy";
-import { GOVERNORATES } from "@/lib/domain/egypt";
+import { Minus, Plus } from "lucide-react";
+
+import { CART_EMPTY, EVENT, UI } from "@/lib/catalog/copy";
 import { Route as RootRoute } from "./__root";
-import { checkoutSchema, fieldErrors } from "@/lib/domain/validation";
+import { MAX_QUANTITY_PER_LINE, checkoutSchema, fieldErrors } from "@/lib/domain/validation";
 import { formatEGP } from "@/lib/domain/money";
 import type { PaymentMethod } from "@/lib/domain/types";
 import { loadInstapayAccount } from "@/lib/api/catalog";
@@ -35,7 +37,7 @@ export const Route = createFileRoute("/checkout")({
   loader: async () => ({ instapay: await loadInstapayAccount() }),
   head: () => ({
     meta: [
-      { title: "Checkout | Taher's Merch" },
+      { title: "Book tickets | الحرب العالمية الثالثة" },
       // A checkout page has nothing to offer a search engine and should never
       // appear in one.
       { name: "robots", content: "noindex, nofollow" },
@@ -50,13 +52,6 @@ const EMPTY_FORM = {
   fullName: "",
   mobile: "",
   email: "",
-  governorate: "",
-  city: "",
-  street: "",
-  building: "",
-  floor: "",
-  apartment: "",
-  notes: "",
 };
 
 function CheckoutPage() {
@@ -66,7 +61,7 @@ function CheckoutPage() {
 
   const [form, setForm] = useState(EMPTY_FORM);
   const { instapay } = Route.useLoaderData();
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paymob");
   const [discountCode, setDiscountCode] = useState("");
   const [appliedCode, setAppliedCode] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -89,15 +84,15 @@ function CheckoutPage() {
     [cart.lines],
   );
 
-  // Re-price whenever the cart, the destination or the discount code changes.
+  // Re-price whenever the seat count or the discount code changes.
   useEffect(() => {
-    if (items.length === 0 || !form.governorate) {
+    if (items.length === 0) {
       setQuote(null);
       return;
     }
 
     let cancelled = false;
-    quoteOrder({ data: { items, governorate: form.governorate, discountCode: appliedCode } })
+    quoteOrder({ data: { items, discountCode: appliedCode } })
       .then((result) => {
         if (!cancelled) setQuote(result);
       })
@@ -108,18 +103,7 @@ function CheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, [items, form.governorate, appliedCode]);
-
-  // Cash on delivery is not offered everywhere. If the customer picks a
-  // governorate where it is unavailable while it is selected, move them to
-  // online payment rather than letting them submit something that will fail.
-  useEffect(() => {
-    if (quote && !quote.codAvailable && paymentMethod === "cod") {
-      // Cash refused here. A transfer is the closer substitute -- it works in
-      // every governorate and needs no card -- so prefer it when it is on.
-      setPaymentMethod(instapay ? "instapay" : "paymob");
-    }
-  }, [quote, paymentMethod, instapay]);
+  }, [items, appliedCode]);
 
   if (cart.ready && cart.lines.length === 0) {
     return <EmptyCheckout />;
@@ -147,15 +131,6 @@ function CheckoutPage() {
         mobile: form.mobile,
         email: form.email,
       },
-      address: {
-        governorate: form.governorate,
-        city: form.city,
-        street: form.street,
-        building: form.building,
-        floor: form.floor,
-        apartment: form.apartment,
-        notes: form.notes,
-      },
       paymentMethod,
       discountCode: appliedCode || undefined,
       acceptedTerms,
@@ -178,8 +153,8 @@ function CheckoutPage() {
     try {
       const order = await placeOrder({ data: payload });
 
-      // Held for the confirmation page, which shows the name and address the
-      // order was placed with. Not fetched by order number: that lookup
+      // Held for the confirmation page, which shows the name the booking was
+      // placed under. Not fetched by order number: that lookup
       // deliberately returns no personal data.
       rememberOrder(order);
       cart.clear();
@@ -196,8 +171,8 @@ function CheckoutPage() {
         error instanceof Error ? error.message : "Something went wrong. Please try again.";
       toast.error(message);
 
-      // Stock ran out, or the destination changed under them: the order was
-      // never created, so the next attempt needs a fresh key.
+      // Seats ran out or the cart changed: the booking was never created, so
+      // the next attempt needs a fresh key.
       if (/stock|unavailable|cart/i.test(message)) {
         setIdempotencyKey(crypto.randomUUID());
       }
@@ -212,7 +187,13 @@ function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-page px-5 py-12 md:px-10 md:py-16 lg:px-16">
-      <h1 className="font-display text-headline text-foreground">Checkout</h1>
+      <p className="label-sm text-signal">Book tickets</p>
+      <h1 dir="rtl" className="phrase mt-3 text-right font-arabic text-headline font-bold">
+        {EVENT.title}
+      </h1>
+      <p dir="rtl" className="mt-2 text-right font-arabic text-base text-muted">
+        {EVENT.dateLine}
+      </p>
 
       <form
         onSubmit={handleSubmit}
@@ -220,7 +201,18 @@ function CheckoutPage() {
         className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-16"
       >
         <div className="flex flex-col gap-10">
-          <Fieldset legend="Contact">
+          <Fieldset legend="Tickets">
+            <TicketCount
+              value={items[0]?.quantity ?? 1}
+              onChange={(quantity) => cart.setQuantity("launch-ticket", quantity)}
+            />
+          </Fieldset>
+
+          <Fieldset legend="Booking name">
+            <p className="-mt-2 font-sans text-xs leading-relaxed text-muted">
+              Your booking code and this name are your ticket at the door. One booking covers
+              everyone in your group.
+            </p>
             <Field label="Full name" name="fullName" error={errors["fullName"]} required>
               <input
                 id="fullName"
@@ -246,7 +238,7 @@ function CheckoutPage() {
               />
             </Field>
 
-            <Field label="Email (optional)" name="email" error={errors["email"]}>
+            <Field label="Email (optional, for your receipt)" name="email" error={errors["email"]}>
               <input
                 id="email"
                 name="email"
@@ -259,101 +251,13 @@ function CheckoutPage() {
             </Field>
           </Fieldset>
 
-          <Fieldset legend="Delivery address">
-            <Field label="Governorate" name="governorate" error={errors["governorate"]} required>
-              <select
-                id="governorate"
-                name="governorate"
-                autoComplete="address-level1"
-                value={form.governorate}
-                onChange={(e) => set("governorate")(e.target.value)}
-                className={inputClass(errors["governorate"])}
-              >
-                <option value="">Select a governorate</option>
-                {GOVERNORATES.map((governorate) => (
-                  <option key={governorate} value={governorate}>
-                    {governorate}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="City or area" name="city" error={errors["city"]} required>
-              <input
-                id="city"
-                name="city"
-                autoComplete="address-level2"
-                value={form.city}
-                onChange={(e) => set("city")(e.target.value)}
-                className={inputClass(errors["city"])}
-              />
-            </Field>
-
-            <Field label="Street address" name="street" error={errors["street"]} required>
-              <input
-                id="street"
-                name="street"
-                autoComplete="address-line1"
-                value={form.street}
-                onChange={(e) => set("street")(e.target.value)}
-                className={inputClass(errors["street"])}
-              />
-            </Field>
-
-            <div className="grid grid-cols-3 gap-3">
-              <Field label="Building" name="building" error={errors["building"]} required>
-                <input
-                  id="building"
-                  name="building"
-                  value={form.building}
-                  onChange={(e) => set("building")(e.target.value)}
-                  className={inputClass(errors["building"])}
-                />
-              </Field>
-              <Field label="Floor" name="floor" error={errors["floor"]} required>
-                <input
-                  id="floor"
-                  name="floor"
-                  value={form.floor}
-                  onChange={(e) => set("floor")(e.target.value)}
-                  className={inputClass(errors["floor"])}
-                />
-              </Field>
-              <Field label="Apartment" name="apartment" error={errors["apartment"]} required>
-                <input
-                  id="apartment"
-                  name="apartment"
-                  value={form.apartment}
-                  onChange={(e) => set("apartment")(e.target.value)}
-                  className={inputClass(errors["apartment"])}
-                />
-              </Field>
-            </div>
-
-            <Field label="Delivery notes (optional)" name="notes" error={errors["notes"]}>
-              <textarea
-                id="notes"
-                name="notes"
-                rows={3}
-                value={form.notes}
-                onChange={(e) => set("notes")(e.target.value)}
-                className={cn(inputClass(errors["notes"]), "h-auto py-3")}
-              />
-            </Field>
-          </Fieldset>
-
           <Fieldset legend="Payment">
             <PaymentOption
-              value="cod"
+              value="paymob"
               current={paymentMethod}
               onSelect={setPaymentMethod}
-              disabled={quote ? !quote.codAvailable : false}
-              title="Cash on delivery"
-              note={
-                quote && !quote.codAvailable
-                  ? "Not available for the selected governorate."
-                  : "Pay the courier when the cap arrives."
-              }
+              title="Pay by card"
+              note="Card payment, handled by Paymob. Your card details never reach this site."
             />
             {/*
               Shown only when an account has actually been set. The alternative
@@ -366,23 +270,16 @@ function CheckoutPage() {
                 current={paymentMethod}
                 onSelect={setPaymentMethod}
                 title="Instapay transfer"
-                note="Transfer the total, then send us the receipt. We confirm it before the cap ships. The account details appear on the next screen."
+                note="Transfer the total, then send us the receipt. Your booking is confirmed once we see the transfer. The account details appear on the next screen."
               />
             )}
-            <PaymentOption
-              value="paymob"
-              current={paymentMethod}
-              onSelect={setPaymentMethod}
-              title="Pay online"
-              note="Card payment, handled by Paymob. Your card details never reach this site."
-            />
           </Fieldset>
         </div>
 
         {/* ------------------------------------------------- order summary */}
         <aside className="lg:sticky lg:top-32 lg:h-fit">
           <div className="border border-border bg-card p-6">
-            <h2 className="control text-foreground">Order summary</h2>
+            <h2 className="control text-foreground">Your booking</h2>
 
             <ul className="mt-6 flex flex-col gap-4 border-b border-border pb-6">
               {lines.map(({ line, product }) => (
@@ -431,25 +328,6 @@ function CheckoutPage() {
               {quote && quote.discount > 0 && (
                 <Row label="Discount" value={`− ${formatEGP(quote.discount)}`} accent />
               )}
-
-              {/*
-                A zero fee reads as "Free", never as "0 EGP". The number is
-                correct either way, but "0 EGP" beside a total looks like a
-                figure that has not loaded yet -- and free delivery is a reason
-                to buy, so it should be said rather than computed.
-              */}
-              <Row
-                label="Shipping"
-                value={
-                  !form.governorate
-                    ? "Select a governorate"
-                    : quote?.shippingFee === null || quote?.shippingFee === undefined
-                      ? "Unavailable"
-                      : quote.shippingFee === 0
-                        ? "Free"
-                        : formatEGP(quote.shippingFee)
-                }
-              />
             </dl>
 
             <div className="flex items-baseline justify-between py-5 font-sans">
@@ -463,16 +341,6 @@ function CheckoutPage() {
               <p className="pb-4 font-sans text-xs text-error">That discount code did not apply.</p>
             )}
 
-            {/* Only shown once the courier's service level is configured;
-                otherwise the shop says nothing rather than guessing. */}
-            {quote?.minDays != null && quote.maxDays != null && (
-              <p dir="rtl" className="pb-4 font-arabic text-xs leading-relaxed text-muted">
-                {quote.minDays === quote.maxDays
-                  ? `التوصيل خلال ${quote.minDays} أيام.`
-                  : `التوصيل خلال ${quote.minDays} إلى ${quote.maxDays} أيام.`}
-              </p>
-            )}
-
             <label className="flex cursor-pointer items-start gap-3 border-t border-border pt-5">
               <input
                 type="checkbox"
@@ -481,7 +349,7 @@ function CheckoutPage() {
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[#7D252A]"
               />
               <span className="font-sans text-xs leading-relaxed text-muted">
-                I accept the store terms, including the exchange and return policy.
+                I accept the booking terms. Tickets are non-refundable.
               </span>
             </label>
             {errors["acceptedTerms"] && (
@@ -494,7 +362,7 @@ function CheckoutPage() {
               className="mt-6 w-full"
               disabled={submitting || quote?.total == null}
             >
-              {submitting ? "Placing order…" : UI.placeOrder}
+              {submitting ? "Booking…" : UI.placeOrder}
             </Button>
 
             <p className="mt-4 text-center font-sans text-[11px] leading-relaxed text-muted">
@@ -508,6 +376,45 @@ function CheckoutPage() {
 }
 
 /* ------------------------------------------------------------------ pieces */
+
+/** Seat count, bounded by the same limit the server enforces. */
+function TicketCount({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+  const step = (delta: number) =>
+    onChange(Math.min(MAX_QUANTITY_PER_LINE, Math.max(1, value + delta)));
+  return (
+    <div className="flex items-center justify-between gap-4 border border-border bg-card p-4">
+      <div className="flex flex-col gap-1">
+        <span className="font-sans text-sm text-foreground">Entry ticket</span>
+        <span className="font-sans text-xs text-muted">
+          One person per ticket. Up to {MAX_QUANTITY_PER_LINE} per booking.
+        </span>
+      </div>
+      <div className="flex items-center">
+        <button
+          type="button"
+          aria-label="One ticket fewer"
+          onClick={() => step(-1)}
+          disabled={value <= 1}
+          className="flex h-11 w-11 items-center justify-center border border-border transition-colors hover:border-foreground disabled:opacity-30"
+        >
+          <Minus className="h-4 w-4" aria-hidden />
+        </button>
+        <span aria-live="polite" className="w-12 text-center font-mono text-lg">
+          {value}
+        </span>
+        <button
+          type="button"
+          aria-label="One more ticket"
+          onClick={() => step(1)}
+          disabled={value >= MAX_QUANTITY_PER_LINE}
+          className="flex h-11 w-11 items-center justify-center border border-border transition-colors hover:border-foreground disabled:opacity-30"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function Row({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
@@ -610,7 +517,7 @@ function EmptyCheckout() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-8 px-5 text-center">
       <p className="font-display text-headline text-foreground">{CART_EMPTY.heading}</p>
-      <Link to="/" hash="shop" className="control text-signal underline underline-offset-4">
+      <Link to="/" hash="tickets" className="control text-signal underline underline-offset-4">
         {CART_EMPTY.action}
       </Link>
     </div>

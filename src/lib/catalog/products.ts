@@ -6,12 +6,13 @@
  * does NOT live here is price, stock and active status: those come from the
  * database, because a price in a bundle is a price a customer can edit.
  *
- * The two slugs below are the only products this store will ever have. If a
- * third appears in the database it will not render, and that is intended --
- * the brief fixes the catalogue at two caps.
+ * The store now sells one thing: entry to the launch night of Taher's novel.
+ * The caps it used to sell are deactivated in the database (migration 0010),
+ * not deleted, because past orders still point at them. A slug that is not
+ * listed below never renders, whatever the database holds.
  */
 
-export const PRODUCT_SLUGS = ["taiwan", "al-adou"] as const;
+export const PRODUCT_SLUGS = ["launch-ticket"] as const;
 
 export type ProductSlug = (typeof PRODUCT_SLUGS)[number];
 
@@ -76,31 +77,18 @@ export interface ProductContent {
   readonly fullPhrase?: string;
   /** One sentence. Appears beside the buy controls. */
   readonly description: string;
-  /**
-   * The cap's colour and thread colour, in Arabic.
-   *
-   * Recorded because the brief forbids altering either: if a reorder or a new
-   * photograph does not match what is written here, one of the two is wrong
-   * and somebody should notice rather than quietly ship a different cap.
-   */
-  readonly colour: string;
+  /** A detail line under the description, e.g. what the ticket admits. */
+  readonly detail?: string;
   readonly images: readonly ProductImage[];
 }
 
 /**
- * Widths the optimiser emits and the gallery offers. Chosen for the two places
- * a product photograph is shown: a ~60vw editorial panel on a desktop, and a
- * full-bleed column on a phone at up to 3x density.
+ * Widths the optimiser emits and the gallery offers. The gallery filters this
+ * list by an image's intrinsic width, so a 1024px poster is only ever offered
+ * at 480 and 768 plus the full-size jpg.
  */
 export const IMAGE_WIDTHS = [480, 768, 1200, 1800] as const;
 
-/**
- * Builds an image entry.
- *
- * `ready` is what tells the gallery whether the file is actually on disk. Left
- * false, a "photo pending" panel renders instead of a broken image -- which is
- * the honest failure, and the one nobody ships by accident.
- */
 function photo(
   slug: ProductSlug,
   view: ImageView,
@@ -119,104 +107,52 @@ function photo(
   };
 }
 
-/**
- * The real intrinsic size of each photograph.
- *
- * These have to be the TRUE dimensions, not an aspiration. The gallery filters
- * its srcset by them, and once claiming 1600 for a 1024px file made the
- * browser request a variant the optimiser had never written -- which rendered
- * as a broken image where the cap should have been. Measured, not guessed:
- * run the optimiser and it prints each photograph's size.
- *
- * Both caps are shot near-square, so both reserve a square box.
- */
-const TAIWAN_SIZE = { width: 1350, height: 1346 };
-const AL_ADOU_SIZE = { width: 1024, height: 1024 };
-
-/** Both photographs are in the repository and optimised. */
-const PHOTO_READY = true;
+/** Measured from the supplied poster, not guessed. */
+const POSTER_SIZE = { width: 1024, height: 1536 };
 
 /**
- * PRODUCT ONE -- تايوان يا ريس
+ * THE TICKET -- one entry ticket to the launch night.
  *
- * Supplied photography: the cap worn, shot from behind against the sea. Green
- * cotton, the phrase embroidered in white across the back on a single line.
- *
- * No phrases in the copy. The cap says تايوان يا ريس on it; the page does not
- * need to say it three more times underneath.
+ * Price, seat count and whether it is on sale live in the database and are
+ * set from /admin. Venue and time are not known yet; see `EVENT` in copy.ts.
  */
-const TAIWAN: ProductContent = {
-  slug: "taiwan",
-  name: "تايوان يا ريس",
-  description: "كاب مطرّز بعبارة «تايوان يا ريس».",
-  colour: "أخضر بتطريز أبيض",
+const LAUNCH_TICKET: ProductContent = {
+  slug: "launch-ticket",
+  name: "تذكرة «الحرب العالمية الثالثة»",
+  primaryPhrase: "ليلة كوميدية",
+  secondaryPhrase: "حفل إطلاق رواية «الحرب العالمية الثانية»",
+  description:
+    "تذكرة دخول لشخص واحد لليلة كوميدية مع علاء يس وطاهر المعتز بالله، احتفالًا بإطلاق رواية «الحرب العالمية الثانية».",
+  detail: "التذكرة لشخص واحد. اسم الحجز ورقمه هما تذكرتك على الباب.",
   images: [
-    // One photograph supplied so far. Further views -- front, side, a close
-    // crop of the embroidery -- go in this array as they are shot, and the
-    // gallery grows its thumbnail strip on its own once there is more than one.
     photo(
-      "taiwan",
+      "launch-ticket",
       "main",
-      "شخص يرتدي كاب «تايوان يا ريس» الأخضر، مصوَّرًا من الخلف أمام البحر، والعبارة مطرّزة بالأبيض على ظهر الكاب.",
-      TAIWAN_SIZE,
-      PHOTO_READY,
+      "بوستر «الحرب العالمية الثالثة» بأسلوب جريدة قديمة: طاهر المعتز بالله وعلى فمه شريط لاصق مكتوب عليه «مش كاتبه لأمي!»، وبجانبه علاء يس يغمز وفي يده ميكروفون. ليلة كوميدية، ٢٦ ديسمبر.",
+      POSTER_SIZE,
+      true,
     ),
   ],
 };
 
-/**
- * PRODUCT TWO -- العدو ليس بهذه القوة
- *
- * Supplied photography: the cap worn, shot from behind against the sea.
- * Burgundy cotton with cream thread.
- *
- * Note that this cap carries BOTH lines of the phrase, stacked, on the back --
- * which is why `fullPhrase` is not merely a page-layout choice here but an
- * accurate description of the object.
- *
- * The complete sentence appears once on the page, under the two lines.
- */
-const AL_ADOU: ProductContent = {
-  slug: "al-adou",
-  name: "العدو ليس بهذه القوة",
-  // No primaryPhrase: it was the product name over again, in red, directly
-  // under the product name.
-  secondaryPhrase: "ونحن لسنا بهذا الضعف.",
-  fullPhrase: "العدو ليس بهذه القوة، ونحن لسنا بهذا الضعف.",
-  description: "كاب مطرّز بعبارة «العدو ليس بهذه القوة ونحن لسنا بهذا الضعف».",
-  colour: "نبيتي بتطريز لون الكريم",
-  images: [
-    photo(
-      "al-adou",
-      "main",
-      "شخص يرتدي كاب «العدو ليس بهذه القوة» النبيتي، مصوَّرًا من الخلف أمام البحر، والعبارة مطرّزة على سطرين.",
-      AL_ADOU_SIZE,
-      PHOTO_READY,
-    ),
-  ],
-};
-
-/** Display order on the homepage. The shop section alternates their layout. */
-export const PRODUCT_CONTENT: readonly ProductContent[] = [TAIWAN, AL_ADOU];
+export const PRODUCT_CONTENT: readonly ProductContent[] = [LAUNCH_TICKET];
 
 const BY_SLUG = new Map<ProductSlug, ProductContent>(PRODUCT_CONTENT.map((p) => [p.slug, p]));
 
 export function productContent(slug: ProductSlug): ProductContent {
   const content = BY_SLUG.get(slug);
-  // Unreachable while the slug type holds, but a missing entry would otherwise
-  // render an empty section rather than fail a test.
   if (!content) throw new Error(`No catalogue content for slug "${slug}"`);
   return content;
 }
 
-/** The photograph a listing or a cart line should use. */
+/** The image a listing or a cart line should use. */
 export function mainImage(slug: ProductSlug): ProductImage {
   const [first] = productContent(slug).images;
   if (!first) throw new Error(`No images configured for "${slug}"`);
   return first;
 }
 
-/** True once every photograph on both products is real. Gates the checklist. */
+/** True once every image is real. Gates the production checklist. */
 export function allPhotographySupplied(): boolean {
   return PRODUCT_CONTENT.every((p) => p.images.every((i) => !i.placeholder));
 }

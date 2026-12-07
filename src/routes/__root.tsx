@@ -13,7 +13,6 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import type { QueryClient } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
-import { CartDrawer } from "@/components/cart-drawer";
 import { CartProvider } from "@/lib/cart/store";
 import { SiteHeader } from "@/components/site-header";
 import { loadCatalog } from "@/lib/api/catalog";
@@ -24,22 +23,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#F5F0E6" },
-      // The title is Arabic because the shop's audience reads Arabic and this
-      // is what a share card shows.
-      //
-      // The description under it is the brand name, at the client's
-      // instruction. It replaced a sentence naming «أشهر عبارات طاهر», which
-      // Taher moved away from. It does mean the brand appears twice on a share
-      // card, once in the title and again below it -- a known trade, made
-      // deliberately, not an oversight to tidy up.
-      { title: "الإصدار الأول | Taher's Merch" },
-      { name: "description", content: "Taher's Merch" },
-      { property: "og:site_name", content: "Taher's Merch" },
+      { name: "theme-color", content: "#F2EBDD" },
+      // Arabic, because the audience reads Arabic and this is what a share
+      // card on WhatsApp or Instagram shows.
+      { title: "الحرب العالمية الثالثة | ليلة كوميدية ٢٦ ديسمبر" },
+      {
+        name: "description",
+        content:
+          "ليلة كوميدية مع علاء يس وطاهر المعتز بالله، حفل إطلاق رواية «الحرب العالمية الثانية». ٢٦ ديسمبر. احجز تذكرتك.",
+      },
+      { property: "og:site_name", content: "Taher El Moataz" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "ar_EG" },
-      { property: "og:title", content: "الإصدار الأول | Taher's Merch" },
-      { property: "og:description", content: "Taher's Merch" },
+      { property: "og:title", content: "الحرب العالمية الثالثة | ليلة كوميدية ٢٦ ديسمبر" },
+      {
+        property: "og:description",
+        content: "علاء يس × طاهر المعتز بالله. حفل إطلاق رواية «الحرب العالمية الثانية».",
+      },
+      // The poster is the share card.
+      {
+        property: "og:image",
+        content: "https://tahers-merch.vercel.app/images/products/launch-ticket/main.jpg",
+      },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -54,7 +59,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // The four families the design uses, only the weights actually used.
         // `display=swap` so the Arabic renders in a fallback rather than not
         // at all while the serif loads.
-        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap",
       },
     ],
   }),
@@ -67,8 +72,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootDocument() {
-  const { products } = Route.useLoaderData();
-
   return (
     <html lang="en" dir="ltr">
       <head>
@@ -87,7 +90,6 @@ function RootDocument() {
           <main id="main">
             <Outlet />
           </main>
-          <CartDrawer products={products} />
         </CartProvider>
 
         <Toaster

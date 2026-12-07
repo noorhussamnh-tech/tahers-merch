@@ -71,7 +71,7 @@ async function enforceRateLimit(bucket: string, max: number, windowSeconds: numb
 
 interface OrderSummaryPayload {
   orderNumber: string;
-  paymentMethod: "paymob" | "cod";
+  paymentMethod: PlacedOrder["paymentMethod"];
   paymentStatus: PlacedOrder["paymentStatus"];
   fulfilmentStatus: PlacedOrder["fulfilmentStatus"];
   subtotal: number;
@@ -86,13 +86,15 @@ interface OrderSummaryPayload {
 /** Prices a cart without creating anything, for the checkout summary. */
 export const quoteOrder = createServerFn({ method: "POST" })
   .inputValidator(
-    (input: { items: CheckoutInput["items"]; governorate: string; discountCode?: string }) => input,
+    // Tickets are priced with no governorate: the database reads that as "no
+    // delivery" and returns a zero fee.
+    (input: { items: CheckoutInput["items"]; discountCode?: string }) => input,
   )
   .handler(async ({ data }) => {
     const supabase = getServiceClient();
     const { data: quote, error } = await supabase.rpc("tc_quote_order", {
       p_items: data.items,
-      p_governorate: data.governorate,
+      p_governorate: null,
       p_discount_code: data.discountCode ?? null,
     });
 
@@ -128,7 +130,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (data.paymentMethod === "paymob" && !paymobConfigured()) {
       throw new ApiError(
         "paymob_unavailable",
-        "Online payment is not available right now. Please choose cash on delivery.",
+        "Card payment is not available right now. Please choose InstaPay.",
       );
     }
 
@@ -143,7 +145,9 @@ export const placeOrder = createServerFn({ method: "POST" })
         mobile: data.customer.mobile,
         email: data.customer.email ?? "",
       },
-      p_address: data.address,
+      // No address: the database treats that as a ticket booking -- no
+      // delivery fee, and cash on delivery refused.
+      p_address: {},
       p_payment_method: data.paymentMethod,
       p_idempotency_key: data.idempotencyKey,
       p_discount_code: data.discountCode ?? null,
@@ -163,7 +167,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       shippingFee: order.shippingFee,
       discount: order.discount,
       total: order.total,
-      address: order.address,
+      address: order.address ?? null,
       customerName: order.customerName,
     };
 
@@ -177,13 +181,6 @@ export const placeOrder = createServerFn({ method: "POST" })
       orderNumber: order.orderNumber,
       customerName: order.customerName,
       customerMobile: data.customer.mobile,
-      governorate: data.address.governorate,
-      city: data.address.city,
-      street: data.address.street,
-      building: data.address.building,
-      floor: data.address.floor,
-      apartment: data.address.apartment,
-      notes: data.address.notes,
       total: order.total,
       paymentMethod: data.paymentMethod,
       lines: order.lines.map((line) => ({ name: line.name, quantity: line.quantity })),
@@ -192,7 +189,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     // Cash and transfers both finish here: neither has an online payment
     // step to send the customer to. A transfer order leaves as `pending` and
     // stays that way until somebody confirms the money arrived.
-    if (data.paymentMethod === "cod" || data.paymentMethod === "instapay") return placed;
+    if (data.paymentMethod === "instapay") return placed;
 
     // Online payment: start the intention and hand back somewhere to go.
     //
@@ -206,12 +203,9 @@ export const placeOrder = createServerFn({ method: "POST" })
         amountPiastres: order.total,
         orderNumber: order.orderNumber,
         customer: data.customer,
-        address: {
-          governorate: data.address.governorate,
-          city: data.address.city,
-          street: data.address.street,
-          building: data.address.building,
-        },
+        // Paymob requires billing fields; a ticket has no address, so the
+        // client fills them with "NA", which Paymob documents as accepted.
+        address: null,
         items: order.lines.map((line) => ({
           name: line.name,
           amountPiastres: line.unitPrice,

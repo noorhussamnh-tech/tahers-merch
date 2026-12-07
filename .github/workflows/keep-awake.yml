@@ -48,7 +48,7 @@ jobs:
           # and a false alarm twice a day trains everyone to ignore this.
           for attempt in 1 2 3; do
             if body=$(curl --silent --show-error --fail --max-time 30 "$url"); then
-              if printf '%s' "$body" | grep -q "تايوان يا ريس"; then
+              if printf '%s' "$body" | grep -q "الحرب العالمية الثالثة"; then
                 echo "Shop is up and the catalogue loaded from the database."
                 exit 0
               fi

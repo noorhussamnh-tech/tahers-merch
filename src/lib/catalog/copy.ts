@@ -12,106 +12,98 @@
 
 /**
  * Header navigation. English, never translated.
- *
- * Three links to the three sections of the one page. TRACK ORDER is
- * deliberately not here -- it lives in the footer and on the order
- * confirmation, which is where somebody chasing a parcel actually looks.
  */
 export const NAV: readonly { label: string; to: "/" | "/track"; hash?: string }[] = [
-  { label: "SHOP", to: "/", hash: "shop" },
+  { label: "THE NIGHT", to: "/", hash: "night" },
+  { label: "TICKETS", to: "/", hash: "tickets" },
   { label: "FAQ", to: "/", hash: "faq" },
 ];
 
-/** English functional labels, fixed by the brief. */
+/** English functional labels. */
 export const UI = {
-  addToCart: "ADD TO CART",
-  /** Shown under the price. See the note on the FAQ delivery answer. */
-  freeDelivery: "FREE DELIVERY, ANYWHERE IN EGYPT",
-  buyNow: "BUY NOW",
-  cart: "CART",
+  getTickets: "GET TICKETS",
+  bookNow: "BOOK NOW",
   checkout: "CHECKOUT",
-  continueShopping: "CONTINUE SHOPPING",
+  continueShopping: "BACK TO THE EVENT",
   apply: "APPLY",
-  placeOrder: "PLACE ORDER",
+  placeOrder: "CONFIRM BOOKING",
   tryAgain: "TRY AGAIN",
-  trackOrder: "TRACK ORDER",
-  shopTheCaps: "SHOP THE CAPS",
+  trackOrder: "FIND MY BOOKING",
   soldOut: "SOLD OUT",
   remove: "REMOVE",
 } as const;
 
 /**
- * The homepage hero.
+ * The event. Every Arabic line here is taken from the poster; nothing is
+ * invented. Venue and doors time are not known yet -- when they are, set them
+ * here and they appear on the page, the ticket card and the confirmation.
  *
- * `الإصدار الأول` is the headline itself, not a label above one -- so there is
- * no eyebrow here. The announcement strip above the header deliberately does
- * NOT repeat it, or the same three words would appear twice within 200px.
+ * The year is 2026: 26 December 2026 is a Saturday.
  */
-export const HERO = {
-  headline: "الإصدار الأول",
-  supporting: "برضو مش عامله لأمي",
-  cta: UI.shopTheCaps,
+export const EVENT = {
+  title: "الحرب العالمية الثالثة",
+  kicker: "ليلة كوميدية",
+  occasion: "حفل إطلاق رواية «الحرب العالمية الثانية»",
+  lineup: ["علاء يس", "طاهر المعتز بالله"] as const,
+  dateLine: "السبت ٢٦ ديسمبر",
+  /** ISO date for structured data and the countdown. Local Cairo time. */
+  startDate: "2026-12-26",
+  /** Null until confirmed. The page says "يُعلن قريبًا" in their place. */
+  venue: null as string | null,
+  doors: null as string | null,
+  /** The line on the tape across Taher's mouth, on the poster. */
+  tape: "مش كاتبه لأمي!",
+  ticker: [
+    "٢٦ ديسمبر",
+    "ليلة كوميدية",
+    "علاء يس × طاهر المعتز بالله",
+    "حفل إطلاق رواية «الحرب العالمية الثانية»",
+    "الأماكن محدودة",
+  ] as const,
 } as const;
 
-export const SHOP = {
-  heading: "التصميمان",
-} as const;
+export const TBA = "يُعلن قريبًا";
 
 /**
- * FAQ. Two questions, English throughout, so the section reads left to right.
+ * FAQ. English, so the section reads left to right.
  *
- * Both answers are operational commitments rather than descriptions, and both
- * are things a customer will hold the shop to. Change either only alongside
- * the thing it promises:
- *
- *   · `delivery` says everywhere in Egypt. The shipping zones are what
- *     actually enforce that -- a governorate with a row in tc_shipping_zones
- *     can be ordered to, and one without cannot, whatever this answer says.
- *     If the two disagree, the zones win and this becomes a lie. It said
- *     "Cairo and Giza only" until a courier covered the rest of the country;
- *     narrow it again and the zones must be narrowed in the same change.
- *   · `returns` says at-the-door only, and says nothing about money.
- *
- *     It used to end "delivery fees apply in all cases", written when
- *     delivery cost the customer 100 EGP and meaning "we do not refund it".
- *     Once delivery became free that described a fee that no longer existed,
- *     directly under an answer promising free delivery. The business decided
- *     a refusal at the door costs the customer nothing, so the clause is gone
- *     rather than reworded: the shop absorbs the courier's wasted trip.
- *
- *     If that ever changes, it changes here AND in the terms on
- *     src/routes/privacy.tsx, which says the same thing.
- *
- * Questions about the cap itself -- whether it adjusts, what it is made of --
- * were removed deliberately. Nothing here should exist that the business
- * cannot yet answer honestly.
+ * Each answer is a commitment a customer will hold the organisers to. The
+ * refund answer in particular is a business decision: change it here AND in
+ * the terms checkbox on the checkout and src/routes/privacy.tsx together.
  */
 export const FAQ = [
   {
-    id: "delivery",
-    question: "HOW LONG DOES DELIVERY TAKE?",
+    id: "door",
+    question: "WHAT DO I SHOW AT THE DOOR?",
     answer:
-      "Delivery is free, to every governorate in Egypt. The expected delivery time is shown at checkout before you place your order.",
+      "Your booking code (it starts with TC-) and the mobile number you booked with. One booking covers everyone on it, up to six people.",
   },
   {
-    id: "returns",
-    question: "CAN I EXCHANGE OR RETURN IT?",
+    id: "where",
+    question: "WHERE AND WHEN?",
     answer:
-      "Exchanges and returns are only possible while the courier is still at your door, and not after.",
+      "Saturday 26 December. The venue and doors time will be announced here and on Taher's Instagram, @taherelmoataz.",
+  },
+  {
+    id: "pay",
+    question: "HOW DO I PAY?",
+    answer:
+      "By card, through Paymob, or by InstaPay transfer. A card booking is confirmed the moment the payment goes through; an InstaPay booking once we have checked the transfer arrived.",
+  },
+  {
+    id: "refund",
+    question: "CAN I GET A REFUND?",
+    answer: "Tickets are non-refundable.",
   },
 ] as const;
 
-/** Cart empty state. English, because the cart is a control surface. */
+/** Empty checkout state. */
 export const CART_EMPTY = {
-  heading: "Your cart is empty.",
-  action: UI.continueShopping,
+  heading: "No tickets selected yet.",
+  action: UI.getTickets,
 } as const;
 
 export const BRAND = {
-  /**
-   * Stays in English everywhere, including inside RTL sections, and is set in
-   * the heavy italic display face -- the one piece of the page allowed real
-   * flourish.
-   */
-  name: "Taher's Merch",
+  /** The wordmark. English everywhere, set in the heavy italic display face. */
+  name: "Taher El Moataz",
 } as const;

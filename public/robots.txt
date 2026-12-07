@@ -12,5 +12,5 @@ Disallow: /track
 Disallow: /admin
 Disallow: /api/
 
-# Replace with the real domain once one is registered.
-Sitemap: https://REPLACE-WITH-DOMAIN/sitemap.xml
+# The live domain.
+Sitemap: https://tahers-merch.vercel.app/sitemap.xml

@@ -26,6 +26,9 @@
   /* The one accent. Deep red, close to the burgundy cap itself. */
   --color-signal: oklch(0.36 0.1 20);
   --color-signal-foreground: oklch(0.97 0.01 83);
+  /* The poster's brighter brick red, for banners, stamps and the ticker. */
+  --color-poster: oklch(0.5 0.17 28);
+  --color-poster-foreground: oklch(0.97 0.01 83);
   --color-border: oklch(0.79 0.018 75);
   /* A half-step off the ground, for image beds and panels. */
   --color-surface: oklch(0.92 0.02 85);
@@ -67,6 +70,8 @@
   --font-mono: "Courier Prime", ui-monospace, monospace;
   /* All Arabic. One family across headings and body so the script stays even. */
   --font-arabic: "IBM Plex Sans Arabic", ui-sans-serif, sans-serif;
+  /* The poster's headline face: a heavy Arabic display for event headlines. */
+  --font-headline: "Lalezar", "IBM Plex Sans Arabic", sans-serif;
 
   /* Wider than a typical editorial measure; the design runs close to the edge. */
   --spacing-page: 1500px;
@@ -219,6 +224,87 @@
     font-size: 0.6875rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+  }
+}
+
+/*
+ * The launch night. Newspaper ink, the poster's red, and one heavy Arabic
+ * display face for headlines -- the same vocabulary as the printed poster.
+ */
+@layer components {
+  .headline-ar {
+    font-family: var(--font-headline);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* A printed-page rule: thick line over a thin one, as on a masthead. */
+  .rule-double {
+    border-top: 4px solid var(--color-foreground);
+    box-shadow: 0 5px 0 -4px var(--color-foreground);
+  }
+
+  /* The scrolling strip under the header. Pauses on hover, still for
+     anyone who has asked for reduced motion (see the base layer). */
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 38s linear infinite;
+  }
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+
+  /* A ticket's torn edge: semicircle notches cut down both long sides. */
+  .ticket-edge {
+    --notch: 10px;
+    mask:
+      radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100%
+        no-repeat;
+  }
+
+  /* The dashed perforation between a ticket's body and its stub. */
+  .perforation {
+    background-image: linear-gradient(
+      to bottom,
+      var(--color-border) 55%,
+      transparent 0
+    );
+    background-size: 1px 12px;
+    background-repeat: repeat-y;
+    width: 1px;
+  }
+
+  /* The round date stamp, as on the poster. */
+  .stamp {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: var(--color-poster);
+    color: var(--color-poster-foreground);
+    box-shadow:
+      0 0 0 3px var(--color-background),
+      0 0 0 5px var(--color-poster);
+    transform: rotate(-8deg);
+  }
+
+  /* Masking tape, for the one line Taher has across his mouth. */
+  .tape {
+    background: oklch(0.93 0.03 85 / 0.92);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.18);
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
   }
 }
 

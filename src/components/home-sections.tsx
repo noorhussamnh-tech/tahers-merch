@@ -1,80 +1,132 @@
 /**
- * The homepage's editorial sections: hero, about, FAQ, footer.
+ * The launch-night page: ticker, hero, the night, tickets, FAQ, footer.
  *
- * The Arabic in here is fixed by the brief and comes from `copy.ts`. Nothing
- * in this file may invent a line, a tagline, or a phrase attributed to Taher.
+ * The look is the poster's: an old newspaper front page, black ink on warm
+ * paper, the poster's brick red for anything that should be acted on, and a
+ * heavy Arabic display face for headlines. Every Arabic line comes from
+ * `EVENT` in copy.ts, which is itself taken from the poster. Nothing here may
+ * invent a line attributed to Taher.
  *
- * RTL is applied per section rather than to the page, so English navigation
- * and English buttons keep their direction while the editorial copy reads
- * right to left around them.
+ * RTL is applied per block, so English controls keep their direction while
+ * the editorial copy reads right to left around them.
  */
-import { ArrowRight } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { ArrowRight, Minus, Plus } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 
-import { BRAND, FAQ, HERO, SHOP, UI } from "@/lib/catalog/copy";
+import { BRAND, EVENT, FAQ, TBA, UI } from "@/lib/catalog/copy";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/product-image";
-import { PRODUCT_CONTENT, mainImage, productContent } from "@/lib/catalog/products";
+import { formatEGP } from "@/lib/domain/money";
+import { mainImage, productContent } from "@/lib/catalog/products";
+import { MAX_QUANTITY_PER_LINE } from "@/lib/domain/validation";
+import { useCart } from "@/lib/cart/store";
+import { cn } from "@/lib/utils";
+import type { Product } from "@/lib/domain/types";
+
+const SLUG = "launch-ticket" as const;
+
+/** The red strip under the header. Duplicated once so the loop is seamless. */
+export function Ticker() {
+  const items = [...EVENT.ticker, ...EVENT.ticker];
+  return (
+    <div
+      className="ticker overflow-hidden border-b border-foreground bg-poster py-2.5 text-poster-foreground"
+      aria-label={EVENT.ticker.join("، ")}
+    >
+      <div className="ticker-track" dir="ltr" aria-hidden>
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0">
+            {items.map((item, index) => (
+              <span
+                key={`${copy}-${index}`}
+                dir="rtl"
+                className="flex items-center gap-6 whitespace-nowrap px-3 font-headline text-lg leading-none"
+              >
+                {item}
+                <span className="text-poster-foreground/60">✦</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
- * The hero: text on the left, photograph on the right, roughly 40/60, filling
- * the screen below the header.
- *
- * On a phone it stacks, and the photograph comes first -- somebody arriving
- * from a link should see the cap before they read about it.
+ * The hero: a newspaper front page. Masthead and headline on one side, the
+ * poster itself, pinned slightly askew, on the other. On a phone the headline
+ * comes first -- it says what this is in two seconds; the poster follows.
  */
-export function Hero() {
-  /*
-   * The green cap leads, as the supplied design had it. It was briefly the
-   * burgundy one while the green photograph was missing from the export.
-   */
-  const heroSlug = "taiwan" as const;
-  const image = mainImage(heroSlug);
+export function Hero({ product }: { product: Product | undefined }) {
+  const image = mainImage(SLUG);
 
   return (
-    <section className="px-5 pb-12 pt-10 sm:px-8 lg:pb-20">
-      <div className="mx-auto grid max-w-page items-center gap-10 lg:grid-cols-[0.82fr_1.18fr]">
-        {/* Text panel. RTL, right-aligned, and second on a desktop so the
-            photograph leads -- but first in the source on a phone would put
-            the words above the cap, so the order is flipped there. */}
-        <div lang="ar" dir="rtl" className="order-2 text-right lg:order-1">
-          {/* No eyebrow: the headline IS الإصدار الأول, and a label saying the
-              same thing above it would be the phrase twice in one panel. */}
-          <h1 className="phrase font-arabic text-display font-semibold">{HERO.headline}</h1>
-
-          <p className="mt-5 font-arabic text-xl leading-9 text-muted sm:text-2xl">
-            {HERO.supporting}
-          </p>
-
-          {/* The control is LTR and English inside the RTL panel. */}
-          <div dir="ltr" className="mt-8 flex justify-end">
-            <Button asChild size="lg">
-              <Link to="/" hash="shop">
-                {HERO.cta}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </Button>
-          </div>
+    <section className="relative overflow-hidden px-5 pb-16 pt-8 sm:px-8 lg:pb-24 lg:pt-12">
+      <div className="mx-auto max-w-page">
+        {/* Masthead line, as at the top of a front page. */}
+        <div className="rule-double flex items-center justify-between gap-4 pb-2 pt-3">
+          <span className="label-sm">Special edition</span>
+          <span dir="rtl" className="font-arabic text-xs text-muted">
+            عدد خاص · {EVENT.dateLine}
+          </span>
         </div>
 
-        {/* Photograph, with the caption bar the design puts across its foot. */}
-        <div className="relative order-1 min-h-[420px] overflow-hidden bg-surface sm:min-h-[560px] lg:order-2 lg:min-h-[680px]">
-          <div className="absolute inset-0">
-            <ProductImage
-              image={image}
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              priority
-              className="h-full w-full object-cover"
-            />
+        <div className="mt-8 grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <div lang="ar" dir="rtl" className="text-right">
+            <p className="inline-block bg-foreground px-3 py-1 font-headline text-xl text-background sm:text-2xl">
+              {EVENT.kicker}
+            </p>
+
+            <h1 className="headline-ar mt-5 text-[3.4rem] sm:text-[5rem] lg:text-[6.2rem]">
+              {EVENT.title}
+            </h1>
+
+            <p className="mt-4 font-arabic text-xl font-semibold leading-9 sm:text-2xl">
+              {EVENT.occasion}
+            </p>
+
+            <p className="mt-6 flex flex-wrap items-center gap-x-3 font-headline text-2xl sm:text-3xl">
+              <span>{EVENT.lineup[0]}</span>
+              <span className="text-poster" aria-label="و">
+                ×
+              </span>
+              <span>{EVENT.lineup[1]}</span>
+            </p>
+
+            <dl className="mt-8 grid max-w-md grid-cols-3 border-y border-foreground">
+              <Fact label="اليوم" value={EVENT.dateLine} />
+              <Fact label="المكان" value={EVENT.venue ?? TBA} />
+              <Fact label="الأبواب" value={EVENT.doors ?? TBA} />
+            </dl>
+
+            <div dir="ltr" className="mt-9 flex flex-wrap items-center justify-end gap-5">
+              {product && product.price > 0 && (
+                <span className="font-mono text-sm tracking-[0.14em] text-muted">
+                  {formatEGP(product.price)} / ticket
+                </span>
+              )}
+              <Button asChild size="lg" variant="poster">
+                <Link to="/" hash="tickets">
+                  {UI.getTickets}
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </Button>
+            </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-foreground/85 px-5 py-4 text-background">
-            <span lang="ar" dir="rtl" className="font-arabic text-sm">
-              {productContent(heroSlug).name}
-            </span>
-            <span dir="ltr" className="label-sm shrink-0">
-              Green cap
-            </span>
+          {/* The poster, pinned to the page. */}
+          <div className="relative mx-auto w-full max-w-[440px]">
+            <div className="rotate-[1.5deg] border border-foreground/20 bg-card p-2 shadow-[0_30px_60px_-25px_oklch(0.18_0.01_65/0.55)] transition-transform duration-500 hover:rotate-0">
+              <ProductImage
+                image={image}
+                sizes="(min-width: 1024px) 440px, 92vw"
+                priority
+                className="h-auto w-full"
+              />
+            </div>
+            <span className="tape absolute -top-3 left-1/2 h-7 w-28 -translate-x-1/2" aria-hidden />
           </div>
         </div>
       </div>
@@ -82,23 +134,202 @@ export function Hero() {
   );
 }
 
-/** The heading above the two product sections. */
-export function ShopHeading() {
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="mx-auto max-w-page px-5 pb-8 pt-16 sm:px-8 lg:pt-20">
-      <h2 dir="rtl" className="phrase text-right font-arabic text-headline font-semibold">
-        {SHOP.heading}
-      </h2>
+    <div className="border-l border-foreground/20 px-3 py-3 first:pr-0 last:border-l-0">
+      <dt className="font-arabic text-xs text-muted">{label}</dt>
+      <dd className="mt-1 font-arabic text-sm font-semibold leading-snug">{value}</dd>
     </div>
   );
 }
 
 /**
- * FAQ. English throughout now, so the whole section reads left to right.
+ * The night: who is on, and the line on the tape. Deliberately short. The
+ * poster already says it; this section exists so the page is not only a
+ * picture of text.
+ */
+export function NightSection() {
+  return (
+    <section id="night" className="scroll-mt-28 bg-foreground text-background">
+      <div className="mx-auto grid max-w-page gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:py-28">
+        <div dir="rtl" className="text-right">
+          <p className="label-sm text-background/60" dir="ltr">
+            The night
+          </p>
+          <h2 className="headline-ar mt-4 text-5xl sm:text-6xl">{EVENT.kicker}</h2>
+          <p className="mt-6 max-w-lg font-arabic text-lg leading-9 text-background/80">
+            {EVENT.occasion}، مع {EVENT.lineup[0]} و{EVENT.lineup[1]}.
+          </p>
+        </div>
+
+        <div className="flex flex-col justify-center gap-10" dir="rtl">
+          <ul className="flex flex-col divide-y divide-background/15 border-y border-background/15">
+            {EVENT.lineup.map((name, index) => (
+              <li key={name} className="flex items-baseline justify-between gap-6 py-5">
+                <span className="headline-ar text-3xl sm:text-4xl">{name}</span>
+                <span className="font-mono text-xs text-background/50" dir="ltr">
+                  0{index + 1}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {/* The line on the tape across Taher's mouth, as on the poster. */}
+          <p className="self-start">
+            <span className="tape inline-block px-6 py-3 font-headline text-3xl text-foreground sm:text-4xl">
+              {EVENT.tape}
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The ticket itself, drawn as a ticket: a body with the event on it, a
+ * perforation, and a stub with the price and the booking control.
  *
- * Built on <details> rather than a JavaScript accordion: it works before
- * hydration, it is keyboard accessible for free, and the answers are in the
- * document for a search engine to read.
+ * Every state is handled: not configured, not on sale yet, sold out, a few
+ * left, and on sale. Silence in any of them reads as a broken page.
+ */
+export function TicketSection({ product }: { product: Product | undefined }) {
+  const content = productContent(SLUG);
+
+  return (
+    <section id="tickets" className="scroll-mt-28 px-5 py-20 sm:px-8 lg:py-28">
+      <div className="mx-auto max-w-page">
+        <div className="flex items-end justify-between gap-6">
+          <h2 className="font-display text-headline">Tickets</h2>
+          <span className="label-sm text-muted">Admit one per ticket</span>
+        </div>
+
+        <div className="ticket-edge mt-10 grid border border-foreground bg-card md:grid-cols-[1fr_auto_22rem]">
+          <div dir="rtl" className="p-7 text-right sm:p-10">
+            <p className="font-headline text-xl text-poster">{EVENT.kicker}</p>
+            <h3 className="headline-ar mt-2 text-4xl sm:text-5xl">{content.name}</h3>
+            <p className="mt-4 font-arabic text-base leading-8 text-muted">{content.description}</p>
+            {content.detail && (
+              <p className="mt-3 font-arabic text-sm leading-7">{content.detail}</p>
+            )}
+            <dl className="mt-7 grid grid-cols-3 border-t border-border pt-5">
+              <Fact label="اليوم" value={EVENT.dateLine} />
+              <Fact label="المكان" value={EVENT.venue ?? TBA} />
+              <Fact label="الأبواب" value={EVENT.doors ?? TBA} />
+            </dl>
+          </div>
+
+          <div className="perforation hidden md:block" aria-hidden />
+          <div className="mx-7 border-t border-dashed border-border md:hidden" aria-hidden />
+
+          <BookingStub product={product} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BookingStub({ product }: { product: Product | undefined }) {
+  const cart = useCart();
+  const navigate = useNavigate();
+  const [quantity, setQuantity] = useState(1);
+
+  if (!product || !product.active) {
+    return (
+      <Stub>
+        <p className="label text-muted">Tickets</p>
+        <p dir="rtl" className="mt-4 font-headline text-3xl">
+          الحجز يفتح قريبًا
+        </p>
+        <p className="mt-3 font-sans text-xs leading-relaxed text-muted">
+          Booking opens soon. Follow @taherelmoataz for the announcement.
+        </p>
+      </Stub>
+    );
+  }
+
+  const soldOut = product.available <= 0;
+  const max = Math.max(1, Math.min(MAX_QUANTITY_PER_LINE, product.available));
+  const step = (delta: number) => setQuantity((q) => Math.min(max, Math.max(1, q + delta)));
+
+  const book = () => {
+    // The booking is the cart: one line, the seat count. Straight on to the
+    // checkout -- there is nothing else to add.
+    cart.clear();
+    cart.add(SLUG, Math.min(quantity, max));
+    void navigate({ to: "/checkout" });
+  };
+
+  return (
+    <Stub>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="label text-muted">Entry ticket</p>
+        <Availability available={product.available} soldOut={soldOut} />
+      </div>
+      <p className="mt-3 font-mono text-3xl tracking-tight">
+        {product.price > 0 ? formatEGP(product.price) : "—"}
+      </p>
+
+      {soldOut ? (
+        <p className="control mt-8 text-poster">{UI.soldOut}</p>
+      ) : (
+        <>
+          <div className="mt-7 flex items-center justify-between border border-border">
+            <button
+              type="button"
+              aria-label="One ticket fewer"
+              onClick={() => step(-1)}
+              disabled={quantity <= 1}
+              className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground"
+            >
+              <Minus className="h-4 w-4" aria-hidden />
+            </button>
+            <span aria-live="polite" className="font-mono text-sm">
+              {quantity} {quantity === 1 ? "ticket" : "tickets"}
+            </span>
+            <button
+              type="button"
+              aria-label="One more ticket"
+              onClick={() => step(1)}
+              disabled={quantity >= max}
+              className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground"
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+
+          <Button size="lg" variant="poster" className="mt-4 w-full" onClick={book}>
+            {UI.bookNow}
+            {product.price > 0 && ` — ${formatEGP(product.price * quantity)}`}
+          </Button>
+          <p className="mt-3 font-sans text-[11px] leading-relaxed text-muted">
+            Card or InstaPay. Your booking code is your ticket.
+          </p>
+        </>
+      )}
+    </Stub>
+  );
+}
+
+function Stub({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-col justify-center p-7 sm:p-10">{children}</div>;
+}
+
+function Availability({ available, soldOut }: { available: number; soldOut: boolean }) {
+  if (soldOut) return null;
+  if (available <= 20) {
+    return (
+      <span dir="rtl" className="font-arabic text-xs font-semibold text-poster">
+        {available === 1 ? "بقيت تذكرة واحدة" : `بقي ${available} تذكرة فقط`}
+      </span>
+    );
+  }
+  return <span className="label-sm text-success">On sale</span>;
+}
+
+/**
+ * FAQ. English throughout, built on <details> so it works before hydration
+ * and is keyboard accessible for free.
  */
 export function FaqSection() {
   return (
@@ -109,7 +340,7 @@ export function FaqSection() {
         <div className="mt-10 border-t border-border">
           {FAQ.map((entry) => (
             <details key={entry.id} className="group border-b border-border">
-              <summary className="label flex cursor-pointer items-center justify-between gap-6 py-6 transition-colors hover:text-signal [&::-webkit-details-marker]:hidden">
+              <summary className="label flex cursor-pointer items-center justify-between gap-6 py-6 transition-colors hover:text-poster [&::-webkit-details-marker]:hidden">
                 {entry.question}
                 <span
                   className="shrink-0 font-mono text-lg leading-none text-muted transition-transform group-open:rotate-45"
@@ -135,24 +366,34 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-page gap-10 md:grid-cols-3">
         <div>
           <p className="wordmark text-2xl sm:text-3xl">{BRAND.name}</p>
+          <p dir="rtl" className="mt-3 font-headline text-xl text-background/70">
+            {EVENT.title}
+          </p>
         </div>
 
         <div className="font-mono text-xs text-background/55">
-          <p className="label text-background">Shop</p>
+          <p className="label text-background">Follow</p>
           <ul className="mt-3 flex flex-col gap-1">
-            {PRODUCT_CONTENT.map((product) => (
-              <li key={product.slug}>
-                <Link
-                  to="/product/$slug"
-                  params={{ slug: product.slug }}
-                  lang="ar"
-                  dir="rtl"
-                  className="block text-right font-arabic text-sm transition-colors hover:text-background"
-                >
-                  {product.name}
-                </Link>
-              </li>
-            ))}
+            <li>
+              <a
+                href="https://instagram.com/taherelmoataz"
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-background"
+              >
+                Instagram — @taherelmoataz
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.youtube.com/@taherelmoatazbellah"
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-background"
+              >
+                YouTube
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -181,7 +422,7 @@ export function SiteFooter() {
                   to="/privacy"
                   className="label text-background/55 transition-colors hover:text-background"
                 >
-                  PRIVACY
+                  TERMS &amp; PRIVACY
                 </Link>
               </li>
             </ul>

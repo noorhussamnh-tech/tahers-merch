@@ -55,14 +55,13 @@ function PrivacyPage() {
 
         <Section title="WHAT WE COLLECT">
           <p>
-            When you place an order we ask for your name, your mobile number and your delivery
-            address — street, building, floor, apartment, city and governorate. You can add a
-            delivery note, and you can give an email address if you want one. The email is optional
-            and the order works without it.
+            When you book tickets we ask for the name the booking is under and your mobile number.
+            You can give an email address if you want one; it is optional and the booking works
+            without it.
           </p>
           <p>
-            That is everything. We do not ask for your date of birth, your national ID or your
-            gender, because none of it is needed to deliver a cap.
+            That is everything. We do not ask for your address, date of birth, national ID or
+            gender, because none of it is needed to let you in.
           </p>
         </Section>
 
@@ -73,7 +72,7 @@ function PrivacyPage() {
           </p>
           <p>
             We do not sell, rent or share your details with anyone for marketing, and we do not send
-            marketing messages. If we contact you it is about an order you placed.
+            marketing messages. If we contact you it is about a booking you made.
           </p>
           <p>
             We never see or store your card details. If you pay online, your card is entered on the
@@ -83,23 +82,24 @@ function PrivacyPage() {
 
         <Section title="WHY WE NEED IT">
           <p>
-            Your name, phone and address go to the courier so your order can reach you. Your phone
-            number is also how order tracking works — the tracking page asks for your order number
-            and the mobile number you ordered with, and both must match before it shows anything.
+            Your name and mobile number are checked at the door against your booking code. Your
+            mobile number is also how &ldquo;find my booking&rdquo; works: it asks for the booking
+            code and the mobile number you booked with, and both must match before it shows
+            anything.
           </p>
           <p>
-            We keep a record of orders because we have to be able to answer questions about them
+            We keep a record of bookings because we have to be able to answer questions about them
             later.
           </p>
         </Section>
 
         <Section title="WHO ELSE IS INVOLVED">
           <p>
-            Four companies are part of running this shop, and each one only touches what it needs:
+            Four companies are part of running this site, and each one only touches what it needs:
           </p>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             <li>
-              <strong className="text-foreground">Supabase</strong> stores the orders.
+              <strong className="text-foreground">Supabase</strong> stores the bookings.
             </li>
             <li>
               <strong className="text-foreground">Vercel</strong> hosts the website.
@@ -110,24 +110,20 @@ function PrivacyPage() {
             </li>
             <li>
               <strong className="text-foreground">Resend</strong> sends the email that tells us a
-              new order has arrived.
+              new booking has arrived.
             </li>
           </ul>
           <p>
             The site also loads its typefaces from Google Fonts, which means Google sees that a
             browser requested a font.
           </p>
-          <p>
-            Beyond these, your address goes to whichever courier delivers your order. That is
-            unavoidable — somebody has to know where to bring it.
-          </p>
         </Section>
 
         <Section title="HOW LONG WE KEEP IT">
           <p>
-            Order records are kept while the shop is running, because an order you placed is
-            something you may ask us about. If you want your details removed, ask and we will remove
-            them once the order is complete and there is nothing outstanding on it.
+            Booking records are kept after the event, because a booking you made is something you
+            may ask us about. If you want your details removed, ask and we will remove them once the
+            event has passed and there is nothing outstanding on the booking.
           </p>
         </Section>
 
@@ -140,28 +136,26 @@ function PrivacyPage() {
 
         <Section title="TERMS OF SALE">
           <p>
-            <strong className="text-foreground">Delivery.</strong> Free, to every governorate in
-            Egypt. The expected delivery time is shown at checkout before you place your order.
+            <strong className="text-foreground">Tickets.</strong> Each ticket admits one person to
+            the launch night on 26 December. One booking can hold up to six tickets, all under one
+            name. Your booking code and the mobile number you booked with are your ticket.
           </p>
           <p>
-            <strong className="text-foreground">Payment.</strong> Cash on delivery, and online card
-            payment when it is offered. The price shown at checkout is the price you pay — the total
-            is calculated by us, not by your browser.
+            <strong className="text-foreground">Payment.</strong> By card through Paymob, or by
+            InstaPay transfer. A card booking is confirmed when the payment goes through; an
+            InstaPay booking once we have checked the transfer arrived. The price shown at checkout
+            is the price you pay — the total is calculated by us, not by your browser.
           </p>
           <p>
-            <strong className="text-foreground">Exchanges and returns.</strong> Only possible while
-            the courier is still at your door, and not after. Refusing an order at the door costs
-            you nothing.
+            <strong className="text-foreground">Refunds.</strong> Tickets are non-refundable.
           </p>
           <p>
-            <strong className="text-foreground">Stock.</strong> Each design is made in a limited
-            quantity. If it sells out, it is gone. Placing an order does not reserve a cap until the
-            order is actually accepted, and if the last one goes while you are checking out, we will
-            tell you rather than take your money.
+            <strong className="text-foreground">Seats.</strong> Seats are limited. If the last ones
+            go while you are checking out, we will tell you rather than take your money.
           </p>
           <p>
-            <strong className="text-foreground">Cancellation by us.</strong> If we cannot fulfil an
-            order, we will say so and you will not be charged.
+            <strong className="text-foreground">Cancellation by us.</strong> If we cancel a booking,
+            we will say so and refund what you paid.
           </p>
         </Section>
 
@@ -173,13 +167,21 @@ function PrivacyPage() {
             See docs/MISSING-INFORMATION.md.
           */}
           <p>
-            Contact details are being finalised and will appear here. Until then, questions about an
-            order can go through the account the shop was announced from.
+            Questions about a booking: message{" "}
+            <a
+              href="https://instagram.com/taherelmoataz"
+              className="text-foreground underline underline-offset-4"
+              target="_blank"
+              rel="noreferrer"
+            >
+              @taherelmoataz
+            </a>{" "}
+            on Instagram with your booking code.
           </p>
         </Section>
 
         <p className="mt-16 font-mono text-xs text-muted">
-          This page describes how the shop works today. If that changes, this page changes with it.
+          This page describes how the site works today. If that changes, this page changes with it.
         </p>
       </main>
 

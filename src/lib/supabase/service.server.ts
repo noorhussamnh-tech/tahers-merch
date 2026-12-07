@@ -75,7 +75,7 @@ export function getPublicServerClient(): SupabaseClient {
 /**
  * Maps a Postgres error onto something safe to show.
  *
- * The database raises machine-readable codes (`insufficient_stock:taiwan`);
+ * The database raises machine-readable codes (`insufficient_stock:launch-ticket`);
  * this turns them into a sentence. Anything unrecognised becomes a generic
  * message, and the detail stays in the server log -- an error string from
  * Postgres can carry column names, constraint names and fragments of a query,
@@ -87,11 +87,11 @@ export function toApiError(error: { message?: string } | null, context: string):
   if (raw.includes("insufficient_stock")) {
     return new ApiError(
       "insufficient_stock",
-      "Someone else just took the last one. Reduce the quantity and try again.",
+      "Not enough seats left for that many tickets. Reduce the number and try again.",
     );
   }
   if (raw.includes("product_unavailable")) {
-    return new ApiError("product_unavailable", "That cap is no longer available.");
+    return new ApiError("product_unavailable", "Tickets are not on sale right now.");
   }
   if (raw.includes("no_shipping_zone")) {
     return new ApiError("no_shipping_zone", "We cannot deliver to that governorate yet.");
@@ -99,17 +99,17 @@ export function toApiError(error: { message?: string } | null, context: string):
   if (raw.includes("cod_unavailable")) {
     return new ApiError(
       "cod_unavailable",
-      "Cash on delivery is not available for that governorate. Please pay online.",
+      "Cash payment is not available for tickets. Please pay by card or InstaPay.",
     );
   }
   if (raw.includes("empty_cart")) {
-    return new ApiError("empty_cart", "Your cart is empty.");
+    return new ApiError("empty_cart", "Choose how many tickets first.");
   }
   if (raw.includes("amount_mismatch")) {
     return new ApiError("amount_mismatch", "The payment amount did not match the order total.");
   }
   if (raw.includes("order_not_found")) {
-    return new ApiError("order_not_found", "We could not find that order.");
+    return new ApiError("order_not_found", "We could not find that booking.");
   }
   if (raw.includes("not_authorized")) {
     return new ApiError("not_authorized", "You are not authorized to do that.");
