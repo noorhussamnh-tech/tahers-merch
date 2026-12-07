@@ -23,7 +23,6 @@ import { Route as RootRoute } from "./__root";
 import { MAX_QUANTITY_PER_LINE, checkoutSchema, fieldErrors } from "@/lib/domain/validation";
 import { formatEGP } from "@/lib/domain/money";
 import type { PaymentMethod } from "@/lib/domain/types";
-import { loadInstapayAccount } from "@/lib/api/catalog";
 import { placeOrder, quoteOrder } from "@/lib/api/checkout";
 import { productContent } from "@/lib/catalog/products";
 import { rememberOrder } from "@/lib/cart/confirmation";
@@ -31,10 +30,6 @@ import { useCart } from "@/lib/cart/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/checkout")({
-  // Loaded here rather than in the component so the payment options are right
-  // in the first render. Offering "Instapay" for a moment and then removing it
-  // would be worse than never showing it.
-  loader: async () => ({ instapay: await loadInstapayAccount() }),
   head: () => ({
     meta: [
       { title: "Book tickets | الحرب العالمية الثالثة" },
@@ -60,7 +55,6 @@ function CheckoutPage() {
   const { products } = RootRoute.useLoaderData();
 
   const [form, setForm] = useState(EMPTY_FORM);
-  const { instapay } = Route.useLoaderData();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paymob");
   const [discountCode, setDiscountCode] = useState("");
   const [appliedCode, setAppliedCode] = useState("");
@@ -257,22 +251,8 @@ function CheckoutPage() {
               current={paymentMethod}
               onSelect={setPaymentMethod}
               title="Pay by card"
-              note="Card payment, handled by Paymob. Your card details never reach this site."
+              note="Handled by our payment provider on its own secure page. Your card details never reach this site."
             />
-            {/*
-              Shown only when an account has actually been set. The alternative
-              -- offering it and explaining the account later -- means a
-              customer choosing a way to pay that does not exist yet.
-            */}
-            {instapay && (
-              <PaymentOption
-                value="instapay"
-                current={paymentMethod}
-                onSelect={setPaymentMethod}
-                title="Instapay transfer"
-                note="Transfer the total, then send us the receipt. Your booking is confirmed once we see the transfer. The account details appear on the next screen."
-              />
-            )}
           </Fieldset>
         </div>
 

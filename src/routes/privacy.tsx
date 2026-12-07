@@ -105,8 +105,8 @@ function PrivacyPage() {
               <strong className="text-foreground">Vercel</strong> hosts the website.
             </li>
             <li>
-              <strong className="text-foreground">Paymob</strong> handles online card payments, when
-              that option is available. Your card details go to them, not to us.
+              <strong className="text-foreground">Our card payment provider</strong> handles
+              payments. Your card details go to them, not to us.
             </li>
             <li>
               <strong className="text-foreground">Resend</strong> sends the email that tells us a
@@ -141,10 +141,10 @@ function PrivacyPage() {
             name. Your booking code and the mobile number you booked with are your ticket.
           </p>
           <p>
-            <strong className="text-foreground">Payment.</strong> By card through Paymob, or by
-            InstaPay transfer. A card booking is confirmed when the payment goes through; an
-            InstaPay booking once we have checked the transfer arrived. The price shown at checkout
-            is the price you pay — the total is calculated by us, not by your browser.
+            <strong className="text-foreground">Payment.</strong> By card, on our payment
+            provider&rsquo;s secure page. Your booking is confirmed when the payment goes through.
+            The price shown at checkout is the price you pay — the total is calculated by us, not by
+            your browser.
           </p>
           <p>
             <strong className="text-foreground">Refunds.</strong> Tickets are non-refundable.

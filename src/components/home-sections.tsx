@@ -303,7 +303,7 @@ function BookingStub({ product }: { product: Product | undefined }) {
             {product.price > 0 && ` — ${formatEGP(product.price * quantity)}`}
           </Button>
           <p className="mt-3 font-sans text-[11px] leading-relaxed text-muted">
-            Card or InstaPay. Your booking code is your ticket.
+            Pay by card. Your QR ticket appears as soon as payment goes through.
           </p>
         </>
       )}

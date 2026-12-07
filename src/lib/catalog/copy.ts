@@ -88,7 +88,7 @@ export const FAQ = [
     id: "pay",
     question: "HOW DO I PAY?",
     answer:
-      "By card, through Paymob, or by InstaPay transfer. A card booking is confirmed the moment the payment goes through; an InstaPay booking once we have checked the transfer arrived.",
+      "By card, on our payment provider's secure page. Your booking is confirmed, and your QR ticket appears, the moment the payment goes through.",
   },
   {
     id: "refund",

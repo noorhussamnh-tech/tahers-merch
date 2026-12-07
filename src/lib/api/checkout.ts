@@ -130,7 +130,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (data.paymentMethod === "paymob" && !paymobConfigured()) {
       throw new ApiError(
         "paymob_unavailable",
-        "Card payment is not available right now. Please choose InstaPay.",
+        "Card payment is not available right now. Please try again shortly.",
       );
     }
 
@@ -185,11 +185,6 @@ export const placeOrder = createServerFn({ method: "POST" })
       paymentMethod: data.paymentMethod,
       lines: order.lines.map((line) => ({ name: line.name, quantity: line.quantity })),
     });
-
-    // Cash and transfers both finish here: neither has an online payment
-    // step to send the customer to. A transfer order leaves as `pending` and
-    // stays that way until somebody confirms the money arrived.
-    if (data.paymentMethod === "instapay") return placed;
 
     // Online payment: start the intention and hand back somewhere to go.
     //

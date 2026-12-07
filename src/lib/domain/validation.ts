@@ -82,7 +82,9 @@ export const checkoutSchema = z.object({
    * No cash on delivery: there is nothing to deliver and nobody to collect
    * at the door. The database refuses `cod` for an address-less order too.
    */
-  paymentMethod: z.enum(["paymob", "instapay"], {
+  // Card only. ("paymob" is the internal name of the online-payment method;
+  // it stays the same whichever gateway sits behind it.)
+  paymentMethod: z.enum(["paymob"], {
     errorMap: () => ({ message: "Choose how to pay." }),
   }),
   discountCode: trimmed(40).optional(),

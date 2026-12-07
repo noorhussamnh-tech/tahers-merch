@@ -10,7 +10,7 @@ Taher El Moataz Bellah, Saturday 26 December).
   deactivated by migration `0010_book_launch_tickets.sql`, not deleted, so
   their past orders still resolve.
 - **Checkout**: name, mobile, optional email, seat count (max 6 per booking),
-  card (Paymob) or InstaPay. No address, no cash on delivery. The database
+  card only. No address, no cash on delivery, no InstaPay. The database
   treats an order with no governorate as a ticket booking: zero delivery fee,
   and `cod` is refused.
 - **Confirmation**: drawn as a ticket. The booking code (`TC-XXXXXXXX`) plus
