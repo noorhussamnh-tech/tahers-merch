@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#F4EFE6"/>
-  <text x="16" y="23" font-family="Georgia, 'Times New Roman', serif" font-size="20"
-        text-anchor="middle" fill="#7D252A">T</text>
+  <rect width="32" height="32" rx="4" fill="#1F1B17"/>
+  <rect x="3" y="3" width="26" height="26" rx="2" fill="#B8382A"/>
+  <text x="16" y="24" font-family="Lalezar, 'Arial', sans-serif" font-size="22" font-weight="700"
+        text-anchor="middle" fill="#F4EFE6">ط</text>
 </svg>

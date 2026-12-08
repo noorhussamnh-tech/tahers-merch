@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus } from "lucide-react";
 
-import { CART_EMPTY, EVENT, UI } from "@/lib/catalog/copy";
+import { CART_EMPTY, EVENT, UI, pageTitle } from "@/lib/catalog/copy";
 import { Route as RootRoute } from "./__root";
 import { MAX_QUANTITY_PER_LINE, checkoutSchema, fieldErrors } from "@/lib/domain/validation";
 import { formatEGP } from "@/lib/domain/money";
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Book tickets | الحرب العالمية الثالثة" },
+      { title: pageTitle("Book tickets") },
       // A checkout page has nothing to offer a search engine and should never
       // appear in one.
       { name: "robots", content: "noindex, nofollow" },
@@ -182,7 +182,7 @@ function CheckoutPage() {
   return (
     <div className="mx-auto max-w-page px-5 py-12 md:px-10 md:py-16 lg:px-16">
       <p className="label-sm text-signal">Book tickets</p>
-      <h1 dir="rtl" className="phrase mt-3 text-right font-arabic text-headline font-bold">
+      <h1 dir="rtl" className="headline-ar mt-3 text-right text-5xl sm:text-6xl">
         {EVENT.title}
       </h1>
       <p dir="rtl" className="mt-2 text-right font-arabic text-base text-muted">

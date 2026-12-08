@@ -60,7 +60,11 @@
    */
   --font-logo: "Playfair Display", Georgia, serif;
   /* Editorial headings. High contrast, a little bookish. */
-  --font-display: "Libre Baskerville", Georgia, serif;
+  /*
+   * English headings. The same heavy grotesque as the ticket button, so the
+   * page has two voices only: Lalezar for Arabic, Manrope 800 for English.
+   */
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
   /* Running text and form controls. */
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   /*
@@ -318,6 +322,13 @@
   to {
     transform: translateX(0);
   }
+}
+
+/* English headings: heavy and tight, to sit beside Lalezar. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 /* Hides content visually but leaves it for screen readers. */

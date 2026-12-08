@@ -13,6 +13,7 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import type { QueryClient } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
+import { BRAND, pageTitle } from "@/lib/catalog/copy";
 import { CartProvider } from "@/lib/cart/store";
 import { SiteHeader } from "@/components/site-header";
 import { loadCatalog } from "@/lib/api/catalog";
@@ -23,19 +24,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#F2EBDD" },
+      { name: "theme-color", content: "#1F1B17" },
       // Arabic, because the audience reads Arabic and this is what a share
       // card on WhatsApp or Instagram shows.
-      { title: "الحرب العالمية الثالثة | ليلة كوميدية ٢٦ ديسمبر" },
+      { title: pageTitle("الحرب العالمية الثالثة · ٢٦ ديسمبر") },
       {
         name: "description",
         content:
           "ليلة كوميدية مع علاء يس وطاهر المعتز بالله، حفل إطلاق رواية «الحرب العالمية الثانية». ٢٦ ديسمبر. احجز تذكرتك.",
       },
-      { property: "og:site_name", content: "Taher El Moataz" },
+      { property: "og:site_name", content: BRAND.nameAr },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "ar_EG" },
-      { property: "og:title", content: "الحرب العالمية الثالثة | ليلة كوميدية ٢٦ ديسمبر" },
+      { property: "og:title", content: pageTitle("الحرب العالمية الثالثة · ٢٦ ديسمبر") },
       {
         property: "og:description",
         content: "علاء يس × طاهر المعتز بالله. حفل إطلاق رواية «الحرب العالمية الثانية».",
@@ -59,7 +60,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // The four families the design uses, only the weights actually used.
         // `display=swap` so the Arabic renders in a fallback rather than not
         // at all while the serif loads.
-        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700;800&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap",
       },
     ],
   }),

@@ -24,10 +24,11 @@ import { verifyScannedTicket } from "@/lib/api/door";
 import { normalizeEgyptianMobile } from "@/lib/domain/egypt";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
+import { pageTitle } from "@/lib/catalog/copy";
 
 export const Route = createFileRoute("/door")({
   head: () => ({
-    meta: [{ title: "Door | Check-in" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: pageTitle("Door check-in") }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: DoorPage,
 });

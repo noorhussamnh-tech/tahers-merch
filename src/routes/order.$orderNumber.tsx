@@ -24,14 +24,14 @@ import { loadInstapayAccount, type InstapayAccount } from "@/lib/api/catalog";
 import { recallOrder } from "@/lib/cart/confirmation";
 import { EventFacts, SiteFooter } from "@/components/home-sections";
 import { TicketQr } from "@/components/ticket-qr";
-import { EVENT, UI } from "@/lib/catalog/copy";
+import { EVENT, UI, pageTitle } from "@/lib/catalog/copy";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus, PlacedOrder } from "@/lib/domain/types";
 
 export const Route = createFileRoute("/order/$orderNumber")({
   head: () => ({
     meta: [
-      { title: "Your ticket | الحرب العالمية الثالثة" },
+      { title: pageTitle("Your ticket") },
       // Never indexed: the URL contains an order number.
       { name: "robots", content: "noindex, nofollow" },
     ],

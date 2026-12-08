@@ -17,13 +17,13 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 
-import { BRAND } from "@/lib/catalog/copy";
+import { pageTitle } from "@/lib/catalog/copy";
 import { SiteFooter } from "@/components/home-sections";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: `Privacy and terms | ${BRAND.name}` },
+      { title: pageTitle("Privacy and terms") },
       {
         name: "description",
         content: "What we collect, why, who can see it, and the terms of sale.",

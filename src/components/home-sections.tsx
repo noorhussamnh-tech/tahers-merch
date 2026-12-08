@@ -10,11 +10,13 @@
  * RTL is applied per block, so English controls keep their direction while
  * the editorial copy reads right to left around them.
  */
-import { ArrowRight, MapPin, Minus, Plus } from "lucide-react";
+import { ArrowRight, MapPin, Minus, Plus, Ticket } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { BRAND, EVENT, FAQ, UI } from "@/lib/catalog/copy";
+import { ABOUT_IMAGES, SOCIALS } from "@/lib/catalog/about";
+import { Wordmark } from "@/components/wordmark";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/product-image";
 import { formatEGP } from "@/lib/domain/money";
@@ -55,77 +57,182 @@ export function Ticker() {
 }
 
 /**
- * The hero: a newspaper front page. Masthead and headline on one side, the
- * poster itself, pinned slightly askew, on the other. On a phone the headline
- * comes first -- it says what this is in two seconds; the poster follows.
+ * The hero: black, loud, and the poster pinned to it. Everything someone
+ * needs in the first screen -- what, who, when, how long to go, and the button
+ * with the price on it.
  */
 export function Hero({ product }: { product: Product | undefined }) {
   const image = mainImage(SLUG);
+  const titleWords = EVENT.title.split(" ");
+  const lastWord = titleWords.pop();
 
   return (
-    <section className="relative overflow-hidden px-5 pb-16 pt-8 sm:px-8 lg:pb-24 lg:pt-12">
-      <div className="mx-auto max-w-page">
-        {/* Masthead line, as at the top of a front page. */}
-        <div className="rule-double flex items-center justify-between gap-4 pb-2 pt-3">
-          <span className="label-sm">Special edition</span>
-          <span dir="rtl" className="font-arabic text-xs text-muted">
-            عدد خاص · {EVENT.dateLine}
-          </span>
+    <section className="relative overflow-hidden bg-foreground text-background">
+      {/* A low red glow behind the poster, the only decoration. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_40%,oklch(0.5_0.17_28/0.35),transparent_55%)]"
+      />
+
+      <div className="relative mx-auto grid max-w-page items-center gap-14 px-5 pb-20 pt-12 sm:px-8 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-20">
+        <div lang="ar" dir="rtl" className="text-right">
+          <p className="inline-flex items-center gap-3 bg-poster px-3 py-1.5 font-headline text-lg text-poster-foreground sm:text-xl">
+            {EVENT.kicker}
+            <span className="text-poster-foreground/60">✦</span>
+            حفل إطلاق رواية
+          </p>
+
+          <h1 className="headline-ar mt-6 text-[3.6rem] leading-[1.05] sm:text-[5.5rem] lg:text-[7rem]">
+            {titleWords.join(" ")}{" "}
+            <span className="text-poster [text-shadow:0_0_40px_oklch(0.5_0.17_28/0.45)]">
+              {lastWord}
+            </span>
+          </h1>
+
+          <p className="mt-5 font-arabic text-xl font-semibold leading-9 text-background/85 sm:text-2xl">
+            {EVENT.occasion}
+          </p>
+
+          <p className="mt-5 flex flex-wrap items-center gap-x-3 font-headline text-2xl sm:text-3xl">
+            <span>{EVENT.lineup[0]}</span>
+            <span className="text-poster" aria-label="و">
+              ×
+            </span>
+            <span>{EVENT.lineup[1]}</span>
+          </p>
+
+          <Countdown className="mt-9" />
+
+          <div dir="ltr" className="mt-9 flex flex-wrap items-center justify-end gap-4">
+            <Link
+              to="/about"
+              className="cta inline-flex h-14 items-center gap-2 border border-background/40 px-6 text-background transition-colors hover:border-background hover:bg-background hover:text-foreground"
+            >
+              MEET THE AUTHOR
+            </Link>
+            <Button asChild size="lg" variant="poster" className="h-14 px-7 text-base shadow-none">
+              <Link to="/" hash="tickets">
+                <Ticket className="h-5 w-5" aria-hidden />
+                {ticketCta(product)}
+              </Link>
+            </Button>
+          </div>
         </div>
 
-        <div className="mt-8 grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-          <div lang="ar" dir="rtl" className="text-right">
-            <p className="inline-block bg-foreground px-3 py-1 font-headline text-xl text-background sm:text-2xl">
-              {EVENT.kicker}
-            </p>
-
-            <h1 className="headline-ar mt-5 text-[3.4rem] sm:text-[5rem] lg:text-[6.2rem]">
-              {EVENT.title}
-            </h1>
-
-            <p className="mt-4 font-arabic text-xl font-semibold leading-9 sm:text-2xl">
-              {EVENT.occasion}
-            </p>
-
-            <p className="mt-6 flex flex-wrap items-center gap-x-3 font-headline text-2xl sm:text-3xl">
-              <span>{EVENT.lineup[0]}</span>
-              <span className="text-poster" aria-label="و">
-                ×
-              </span>
-              <span>{EVENT.lineup[1]}</span>
-            </p>
-
-            <EventFacts className="mt-8 max-w-md border-y border-foreground" />
-
-            <div dir="ltr" className="mt-9 flex flex-wrap items-center justify-end gap-5">
-              {product && product.price > 0 && (
-                <span className="font-mono text-sm tracking-[0.14em] text-muted">
-                  {formatEGP(product.price)} / ticket
-                </span>
-              )}
-              <Button asChild size="lg" variant="poster">
-                <Link to="/" hash="tickets">
-                  {UI.getTickets}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </Button>
-            </div>
+        {/* The poster, pinned to the page. */}
+        <div className="relative mx-auto w-full max-w-[460px]">
+          <div className="rotate-[2deg] bg-background p-2 shadow-[0_40px_80px_-20px_oklch(0_0_0/0.7)] transition-transform duration-500 hover:rotate-0">
+            <ProductImage
+              image={image}
+              sizes="(min-width: 1024px) 460px, 92vw"
+              priority
+              className="h-auto w-full"
+            />
           </div>
-
-          {/* The poster, pinned to the page. */}
-          <div className="relative mx-auto w-full max-w-[440px]">
-            <div className="rotate-[1.5deg] border border-foreground/20 bg-card p-2 shadow-[0_30px_60px_-25px_oklch(0.18_0.01_65/0.55)] transition-transform duration-500 hover:rotate-0">
-              <ProductImage
-                image={image}
-                sizes="(min-width: 1024px) 440px, 92vw"
-                priority
-                className="h-auto w-full"
-              />
-            </div>
-            <span className="tape absolute -top-3 left-1/2 h-7 w-28 -translate-x-1/2" aria-hidden />
-          </div>
+          <span className="tape absolute -top-3 left-1/2 h-7 w-28 -translate-x-1/2" aria-hidden />
         </div>
       </div>
+    </section>
+  );
+}
+
+/** "GET TICKETS — 600 EGP" once the price is known; just the verb before. */
+function ticketCta(product: Product | undefined): string {
+  return product && product.active && product.price > 0
+    ? `${UI.getTickets} — ${formatEGP(product.price)}`
+    : UI.getTickets;
+}
+
+/**
+ * Days, hours, minutes and seconds to the doors. Rendered as dashes on the
+ * server and filled in after hydration, so the two never disagree; gone
+ * entirely once the night has started.
+ */
+export function Countdown({ className }: { className?: string }) {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const target = Date.parse(EVENT.startDate);
+  const left = now === null ? null : Math.max(0, target - now);
+  if (left === 0) return null;
+
+  const parts =
+    left === null
+      ? null
+      : [
+          Math.floor(left / 86_400_000),
+          Math.floor(left / 3_600_000) % 24,
+          Math.floor(left / 60_000) % 60,
+          Math.floor(left / 1000) % 60,
+        ];
+  const labels = ["يوم", "ساعة", "دقيقة", "ثانية"];
+
+  return (
+    <div className={className}>
+      <p className="label-sm text-background/50" dir="ltr">
+        Starts in
+      </p>
+      <div className="mt-3 flex gap-2 sm:gap-3" role="timer" aria-live="off">
+        {labels.map((label, index) => (
+          <div
+            key={label}
+            className="flex w-[4.4rem] flex-col items-center border border-background/20 bg-background/[0.04] py-3 sm:w-24"
+          >
+            <span
+              className="font-mono text-3xl font-bold tabular-nums leading-none sm:text-4xl"
+              dir="ltr"
+            >
+              {parts === null ? "--" : String(parts[index]).padStart(2, "0")}
+            </span>
+            <span className="mt-2 font-arabic text-xs text-background/60">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The red band under the hero: day, time and place at headline size, as the
+ * strap of a front page. The place opens Google Maps.
+ */
+export function FactsBand() {
+  const facts = [
+    { label: "اليوم", value: EVENT.dateLine },
+    { label: "الساعة", value: EVENT.timeLine },
+  ];
+  return (
+    <section className="border-y-4 border-foreground bg-poster text-poster-foreground">
+      <dl dir="rtl" className="mx-auto grid max-w-page sm:grid-cols-3">
+        {facts.map((fact) => (
+          <div
+            key={fact.label}
+            className="border-b border-poster-foreground/25 px-5 py-6 text-right sm:border-b-0 sm:border-l sm:px-8 sm:py-8"
+          >
+            <dt className="font-arabic text-sm text-poster-foreground/75">{fact.label}</dt>
+            <dd className="mt-1 font-headline text-3xl leading-tight sm:text-4xl">{fact.value}</dd>
+          </div>
+        ))}
+        <div className="px-5 py-6 text-right sm:px-8 sm:py-8">
+          <dt className="font-arabic text-sm text-poster-foreground/75">المكان</dt>
+          <dd className="mt-1">
+            <a
+              href={EVENT.venueUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 font-sans text-2xl font-extrabold leading-tight underline decoration-poster-foreground/40 underline-offset-[6px] transition-colors hover:decoration-poster-foreground sm:text-3xl"
+            >
+              <MapPin className="h-6 w-6 shrink-0" aria-hidden />
+              <span dir="ltr">{EVENT.venue}</span>
+            </a>
+          </dd>
+        </div>
+      </dl>
     </section>
   );
 }
@@ -163,65 +270,188 @@ export function EventFacts({ className }: { className?: string }) {
   );
 }
 
+const ARABIC_DIGITS = ["١", "٢", "٣"];
+
 /**
- * The night: what happens, in order -- the comedy, then the meet-and-greet
- * and the signing -- and the line on the tape.
+ * The night, in three columns like a front page: the comedy, then the
+ * meet-and-greet, then the signing. The line on the tape closes it.
  */
 export function NightSection() {
   return (
-    <section id="night" className="scroll-mt-28 bg-foreground text-background">
-      <div className="mx-auto grid max-w-page gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:py-28">
-        <div dir="rtl" className="text-right">
-          <p className="label-sm text-background/60" dir="ltr">
-            The night
-          </p>
-          <h2 className="headline-ar mt-4 text-5xl sm:text-6xl">
-            حفل إطلاق رواية
-            <span className="block text-poster-foreground/90">الحرب العالمية الثانية</span>
-          </h2>
-          <p className="mt-6 max-w-lg font-arabic text-lg leading-9 text-background/80">
-            ليلة كوميدية مع {EVENT.lineup[0]} و{EVENT.lineup[1]}، وبعدها لقاء مع الكاتب وتوقيع
-            الرواية.
-          </p>
-          <p className="mt-6 font-arabic text-base text-background/70">
-            {EVENT.dateLine} · {EVENT.timeLine} ·{" "}
-            <a
-              href={EVENT.venueUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="font-sans font-bold text-background underline decoration-background/40 underline-offset-4 hover:decoration-background"
-            >
-              <span dir="ltr">{EVENT.venue}</span>
-            </a>
-          </p>
+    <section id="night" className="scroll-mt-28 px-5 py-20 sm:px-8 lg:py-28">
+      <div className="mx-auto max-w-page">
+        <div className="rule-double flex items-center justify-between gap-4 pb-2 pt-3">
+          <span className="label-sm">The night</span>
+          <span dir="rtl" className="font-arabic text-xs text-muted">
+            البرنامج · {EVENT.dateLine} · {EVENT.timeLine}
+          </span>
         </div>
 
-        <div className="flex flex-col justify-center gap-10" dir="rtl">
-          <ol className="flex flex-col divide-y divide-background/15 border-y border-background/15">
-            {EVENT.programme.map((item, index) => (
-              <li key={item.title} className="flex items-baseline gap-5 py-5">
-                <span className="font-mono text-xs text-background/50" dir="ltr">
-                  0{index + 1}
-                </span>
-                <span>
-                  <span className="headline-ar block text-3xl sm:text-4xl">{item.title}</span>
-                  <span className="mt-1 block font-arabic text-sm text-background/70">
-                    {item.detail}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
+        <h2 dir="rtl" className="headline-ar mt-10 text-right text-5xl sm:text-6xl lg:text-7xl">
+          حفل إطلاق رواية <span className="text-poster">الحرب العالمية الثانية</span>
+        </h2>
 
-          {/* The line on the tape across Taher's mouth, as on the poster. */}
-          <p className="self-start">
-            <span className="tape inline-block px-6 py-3 font-headline text-3xl text-foreground sm:text-4xl">
-              {EVENT.tape}
-            </span>
+        <ol
+          dir="rtl"
+          className="mt-12 grid border-y border-foreground md:grid-cols-3 md:divide-x md:divide-x-reverse md:divide-foreground/25"
+        >
+          {EVENT.programme.map((item, index) => (
+            <li
+              key={item.title}
+              className="border-b border-foreground/15 px-1 py-8 text-right last:border-b-0 md:border-b-0 md:px-8 md:py-10 md:first:pr-0 md:last:pl-0"
+            >
+              <span className="font-headline text-6xl leading-none text-poster">
+                {ARABIC_DIGITS[index]}
+              </span>
+              <span className="headline-ar mt-4 block text-4xl">{item.title}</span>
+              <span className="mt-2 block font-arabic text-base text-muted">{item.detail}</span>
+            </li>
+          ))}
+        </ol>
+
+        {/* The line on the tape across Taher's mouth, as on the poster. */}
+        <p className="mt-14 text-center">
+          <span className="tape inline-block px-8 py-4 font-headline text-4xl text-foreground sm:text-5xl">
+            {EVENT.tape}
+          </span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Who Taher is, in one screen, for anyone who came for Alaa Yassin. Facts
+ * only, all from the About page; the link goes there for the rest.
+ */
+export function AuthorTeaser() {
+  const photo = ABOUT_IMAGES.books;
+  return (
+    <section className="bg-foreground text-background">
+      <div className="mx-auto grid max-w-page items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
+        <div className="relative mx-auto w-full max-w-md">
+          <picture>
+            <source
+              type="image/webp"
+              srcSet={`${photo.base}-640.webp 640w, ${photo.base}-1200.webp 1200w`}
+              sizes="(min-width: 1024px) 448px, 90vw"
+            />
+            <img
+              src={`${photo.base}.jpg`}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full -rotate-[1.5deg] bg-background p-2"
+            />
+          </picture>
+          <span className="tape absolute -top-3 right-8 h-7 w-24" aria-hidden />
+        </div>
+
+        <div dir="rtl" className="text-right">
+          <p className="label-sm text-background/50" dir="ltr">
+            The author
           </p>
+          <h2 className="headline-ar mt-4 text-5xl sm:text-6xl">{BRAND.nameAr}</h2>
+          <p className="mt-5 max-w-xl font-arabic text-lg leading-9 text-background/80">
+            كاتب ٣٠ حلقة من «الدحيح»، منها أكثر حلقة اتشافت في تاريخ البرنامج، ومؤلف سبعة كتب منها
+            «القيصر» و«الأميرة ديانا» و«أينشتاين».
+          </p>
+
+          <dl className="mt-10 grid max-w-xl grid-cols-3 border-y border-background/20">
+            {[
+              { value: "30", label: "حلقة من الدحيح" },
+              { value: "7", label: "كتب" },
+              { value: "1B+", label: "مشاهدة للدحيح" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="border-l border-background/20 py-5 pl-3 last:border-l-0"
+              >
+                <dd className="font-mono text-4xl font-bold leading-none sm:text-5xl" dir="ltr">
+                  {stat.value}
+                </dd>
+                <dt className="mt-2 font-arabic text-sm text-background/60">{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
+
+          <div dir="ltr" className="mt-10 flex justify-end">
+            <Link
+              to="/about"
+              className="cta inline-flex h-12 items-center gap-2 bg-background px-6 text-foreground transition-colors hover:bg-poster hover:text-poster-foreground"
+            >
+              MEET THE AUTHOR
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * On a phone, a ticket bar pinned to the bottom once the hero has scrolled
+ * away, and out of the way again over the ticket itself and the footer.
+ */
+export function StickyTicketBar({ product }: { product: Product | undefined }) {
+  const [pastHero, setPastHero] = useState(false);
+  const [covered, setCovered] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const targets = ["tickets", "site-footer"]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setCovered(visible.size > 0);
+    });
+    targets.forEach((el) => observer.observe(el));
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
+
+  const shown = pastHero && !covered;
+
+  return (
+    <div
+      aria-hidden={!shown}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-30 border-t-2 border-foreground bg-background px-4 py-3 transition-transform duration-300 md:hidden",
+        shown ? "translate-y-0" : "pointer-events-none translate-y-full",
+      )}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div dir="rtl" className="text-right leading-tight">
+          <p className="font-headline text-lg leading-none">{EVENT.title}</p>
+          <p className="mt-1 font-arabic text-xs text-muted">
+            {EVENT.dateLine} · {EVENT.timeLine}
+          </p>
+        </div>
+        <Link
+          to="/"
+          hash="tickets"
+          tabIndex={shown ? 0 : -1}
+          className="cta flex h-11 shrink-0 items-center gap-2 rounded-sm bg-poster px-4 text-poster-foreground"
+        >
+          <Ticket className="h-4 w-4" aria-hidden />
+          {ticketCta(product)}
+        </Link>
+      </div>
+    </div>
   );
 }
 
@@ -397,72 +627,62 @@ export function FaqSection() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-foreground px-5 py-14 text-background sm:px-8">
-      <div className="mx-auto grid max-w-page gap-10 md:grid-cols-3">
-        <div>
-          <p className="wordmark text-2xl sm:text-3xl">{BRAND.name}</p>
-          <p dir="rtl" className="mt-3 font-headline text-xl text-background/70">
-            {EVENT.title}
+    <footer
+      id="site-footer"
+      className="border-t-4 border-foreground bg-foreground px-5 py-14 text-background sm:px-8"
+    >
+      <div className="mx-auto grid max-w-page gap-12 md:grid-cols-[1.2fr_1fr_1fr]">
+        <div className="flex flex-col items-start gap-5">
+          <Link to="/about" aria-label="About Taher">
+            <Wordmark tone="paper" />
+          </Link>
+          <p dir="rtl" className="font-headline text-xl text-poster">
+            {EVENT.title} · {EVENT.dateLine}
           </p>
         </div>
 
-        <div className="font-mono text-xs text-background/55">
+        <div>
           <p className="label text-background">Follow</p>
-          <ul className="mt-3 flex flex-col gap-1">
-            <li>
-              <a
-                href="https://instagram.com/taherelmoataz"
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-background"
-              >
-                Instagram — @taherelmoataz
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.youtube.com/@taherelmoatazbellah"
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-background"
-              >
-                YouTube
-              </a>
-            </li>
+          <ul className="mt-4 flex flex-col gap-2 font-mono text-xs text-background/60">
+            {SOCIALS.map((social) => (
+              <li key={social.href}>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition-colors hover:text-background"
+                >
+                  {social.label} — {social.handle}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <div className="flex flex-col gap-3 md:items-end">
+        <div className="flex flex-col gap-4 md:items-end">
           <nav aria-label="Footer">
-            <ul className="flex flex-wrap items-center gap-5">
-              <li>
-                <Link
-                  to="/track"
-                  className="label text-background/55 transition-colors hover:text-background"
-                >
-                  {UI.trackOrder}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/"
-                  hash="faq"
-                  className="label text-background/55 transition-colors hover:text-background"
-                >
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/privacy"
-                  className="label text-background/55 transition-colors hover:text-background"
-                >
-                  TERMS &amp; PRIVACY
-                </Link>
-              </li>
+            <ul className="flex flex-col gap-3 md:items-end">
+              {[
+                { label: "THE NIGHT", to: "/" as const, hash: "night" },
+                { label: UI.getTickets, to: "/" as const, hash: "tickets" },
+                { label: "ABOUT TAHER", to: "/about" as const },
+                { label: UI.trackOrder, to: "/track" as const },
+                { label: "FAQ", to: "/" as const, hash: "faq" },
+                { label: "TERMS & PRIVACY", to: "/privacy" as const },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    {...(item.hash ? { hash: item.hash } : {})}
+                    className="label text-background/60 transition-colors hover:text-background"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
-          <p className="label-sm text-background/55 md:text-end">
+          <p className="label-sm mt-4 text-background/45 md:text-end">
             © {new Date().getFullYear()} {BRAND.name}
           </p>
         </div>

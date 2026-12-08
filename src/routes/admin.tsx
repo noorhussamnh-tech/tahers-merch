@@ -41,10 +41,11 @@ import { formatEGP, piastresToPounds, poundsToPiastres } from "@/lib/domain/mone
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
 import { isProductSlug } from "@/lib/catalog/products";
+import { pageTitle } from "@/lib/catalog/copy";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: "Admin | Taher's Merch" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: pageTitle("Admin") }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: AdminPage,
 });

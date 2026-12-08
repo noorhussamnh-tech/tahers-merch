@@ -6,10 +6,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import {
+  AuthorTeaser,
+  FactsBand,
   FaqSection,
   Hero,
   NightSection,
   SiteFooter,
+  StickyTicketBar,
   TicketSection,
 } from "@/components/home-sections";
 import { Route as RootRoute } from "./__root";
@@ -29,10 +32,13 @@ function HomePage() {
   return (
     <>
       <Hero product={ticket} />
+      <FactsBand />
       <NightSection />
+      <AuthorTeaser />
       <TicketSection product={ticket} />
       <FaqSection />
       <SiteFooter />
+      <StickyTicketBar product={ticket} />
 
       {!configured && <SetupNotice />}
 

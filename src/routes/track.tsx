@@ -15,7 +15,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FULFILMENT_FLOW, type FulfilmentStatus, type TrackedOrder } from "@/lib/domain/types";
 import { SiteFooter } from "@/components/home-sections";
-import { UI } from "@/lib/catalog/copy";
+import { UI, pageTitle } from "@/lib/catalog/copy";
 import { formatEGP } from "@/lib/domain/money";
 import { trackOrder } from "@/lib/api/tracking";
 import { TicketQr } from "@/components/ticket-qr";
@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/track")({
   head: () => ({
     meta: [
-      { title: "Find my booking | الحرب العالمية الثالثة" },
+      { title: pageTitle("Find my booking") },
       { name: "description", content: "تتبّع طلبك برقم الطلب ورقم الموبايل." },
       { name: "robots", content: "noindex, nofollow" },
     ],

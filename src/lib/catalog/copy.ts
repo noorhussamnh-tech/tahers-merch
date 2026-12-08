@@ -13,9 +13,10 @@
 /**
  * Header navigation. English, never translated.
  */
-export const NAV: readonly { label: string; to: "/" | "/track"; hash?: string }[] = [
+export const NAV: readonly { label: string; to: "/" | "/about"; hash?: string }[] = [
   { label: "THE NIGHT", to: "/", hash: "night" },
   { label: "TICKETS", to: "/", hash: "tickets" },
+  { label: "ABOUT TAHER", to: "/about" },
   { label: "FAQ", to: "/", hash: "faq" },
 ];
 
@@ -112,7 +113,17 @@ export const CART_EMPTY = {
   action: UI.getTickets,
 } as const;
 
+/**
+ * The name, written the way it is printed on his book covers: Arabic first,
+ * in full -- طاهر المعتز بالله -- with the English transliteration under it.
+ * Never shortened to "Taher El Moataz": "El Moataz Bellah" is one name.
+ */
 export const BRAND = {
-  /** The wordmark. English everywhere, set in the heavy italic display face. */
-  name: "Taher El Moataz",
+  nameAr: "طاهر المعتز بالله",
+  name: "Taher El Moataz Bellah",
 } as const;
+
+/** Every tab reads "<page> | طاهر المعتز بالله". */
+export function pageTitle(page: string): string {
+  return `${page} | ${BRAND.nameAr}`;
+}
