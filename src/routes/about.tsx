@@ -58,7 +58,7 @@ function useAboutScripts(root: React.RefObject<HTMLDivElement | null>) {
         ticking = false;
         const h = hero.offsetHeight;
         const s = Math.min(window.scrollY, h);
-        bg.style.transform = `translate3d(0,${(s * 0.3).toFixed(1)}px,0) scale(${(1 + (s / h) * 0.06).toFixed(4)})`;
+        bg.style.transform = `translate3d(0,${(s * 0.06).toFixed(1)}px,0)`;
       };
       const onScroll = () => {
         if (!ticking) {
