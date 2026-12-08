@@ -81,7 +81,7 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
 <html><body style="margin:0;padding:24px;background:#f5f0e6;font-family:-apple-system,'Segoe UI',sans-serif;">
   <div style="max-width:560px;margin:0 auto;background:#fffdf8;border:1px solid #cfc6b9;">
     <div style="background:#17130f;color:#f5f0e6;padding:16px 24px;">
-      <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;">Taher&#39;s Merch</div>
+      <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;">Taher El Moataz Bellah · Bookings</div>
       <div style="font-size:20px;margin-top:4px;">New booking ${escapeHtml(order.orderNumber)}</div>
     </div>
     <table style="width:100%;border-collapse:collapse;padding:24px;" cellpadding="0" cellspacing="0">
@@ -121,10 +121,10 @@ async function sendEmail(order: OrderNotification): Promise<void> {
    * Until a domain is verified with Resend, this must stay as their sandbox
    * sender -- and that sender can only deliver to the address that owns the
    * Resend account. Once a domain exists, verify it and set RESEND_FROM to
-   * something like "Taher's Merch <orders@yourdomain.com>", and mail will
+   * something like "Taher El Moataz Bellah <tickets@yourdomain.com>", and mail will
    * reach anybody.
    */
-  const from = process.env["RESEND_FROM"] ?? "Taher's Merch <onboarding@resend.dev>";
+  const from = process.env["RESEND_FROM"] ?? "Taher El Moataz Bellah <onboarding@resend.dev>";
   const { subject, html } = buildOrderEmail(order);
 
   const response = await fetch("https://api.resend.com/emails", {

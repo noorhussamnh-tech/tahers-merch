@@ -232,7 +232,7 @@ function CheckoutPage() {
               />
             </Field>
 
-            <Field label="Email (optional, for your receipt)" name="email" error={errors["email"]}>
+            <Field label="Email (optional)" name="email" error={errors["email"]}>
               <input
                 id="email"
                 name="email"
