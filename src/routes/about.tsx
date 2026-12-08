@@ -2,8 +2,8 @@
  * About Taher: his personal site, inside the event site.
  *
  * The facts are carried over from taherelmoatazbellah.vercel.app and live in
- * src/lib/catalog/about.ts. The look is the event's: newspaper ink on warm
- * paper, the poster's red, Lalezar for Arabic and heavy Manrope for English,
+ * src/lib/catalog/about.ts. The look is his personal site's: warm charcoal, off-white
+ * paper, the brand red, Amiri for Arabic and Cormorant Garamond for English,
  * so moving between the night and the man feels like one publication.
  *
  * English, as the personal site is. Arabic appears where it is his own:
@@ -81,28 +81,16 @@ function Photo({
   );
 }
 
-/** A section's masthead strip: the printed double rule, a label, a number. */
+/** A section's eyebrow, as on the personal site: a red rule and a label. */
 function Masthead({
   label,
-  index,
   tone = "ink",
 }: {
   label: string;
-  index: string;
+  index?: string;
   tone?: "ink" | "paper";
 }) {
-  return (
-    <div
-      className={
-        tone === "paper"
-          ? "flex items-center justify-between gap-4 border-t-4 border-background pb-2 pt-3 shadow-[0_5px_0_-4px_var(--color-background)]"
-          : "rule-double flex items-center justify-between gap-4 pb-2 pt-3"
-      }
-    >
-      <span className="label-sm">{label}</span>
-      <span className="label-sm opacity-60">{index}</span>
-    </div>
-  );
+  return <p className={tone === "paper" ? "eyebrow !text-red-lit" : "eyebrow"}>{label}</p>;
 }
 
 function External({
@@ -137,7 +125,7 @@ function AboutPage() {
       <section className="relative overflow-hidden bg-foreground text-background">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_30%,oklch(0.5_0.17_28/0.3),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_30%,rgb(179_22_45/0.2),transparent_55%)]"
         />
         <div className="relative mx-auto grid max-w-page items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-20">
           <div>
@@ -156,7 +144,7 @@ function AboutPage() {
               <span
                 lang="ar"
                 dir="rtl"
-                className="headline-ar block text-left text-[3.4rem] leading-[1.05] sm:text-[5rem] lg:text-[6.2rem]"
+                className="headline-ar block text-left text-[3.4rem] leading-[1.2] sm:text-[5rem] lg:text-[6.2rem]"
               >
                 {BRAND.nameAr}
               </span>
@@ -175,7 +163,7 @@ function AboutPage() {
                   key={stat.label}
                   className="border-b border-background/20 py-5 pr-4 sm:border-b-0"
                 >
-                  <dd className="font-mono text-4xl font-bold leading-none text-background">
+                  <dd className="font-display font-medium text-4xl leading-none text-background">
                     {stat.value}
                   </dd>
                   <dt className="mt-2 font-sans text-xs leading-snug text-background/60">
@@ -187,7 +175,7 @@ function AboutPage() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[520px]">
-            <div className="rotate-[1.5deg] bg-background p-2 shadow-[0_40px_80px_-20px_oklch(0_0_0/0.7)]">
+            <div className="rotate-[1.5deg] bg-background p-2 shadow-[0_40px_80px_-20px_rgb(0_0_0/0.6)]">
               <Photo
                 image={ABOUT_IMAGES.portrait}
                 sizes="(min-width: 1024px) 520px, 92vw"
@@ -201,7 +189,7 @@ function AboutPage() {
       </section>
 
       {/* ------------------------------------------------------- Event strap */}
-      <section className="border-y-4 border-foreground bg-poster text-poster-foreground">
+      <section className="bg-poster text-poster-foreground">
         <div className="mx-auto flex max-w-page flex-col items-start justify-between gap-5 px-5 py-6 sm:flex-row sm:items-center sm:px-8">
           <p dir="rtl" className="font-headline text-2xl leading-snug sm:text-3xl">
             {EVENT.occasion} · {EVENT.dateLine}
@@ -221,11 +209,11 @@ function AboutPage() {
       <section id="profile" className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-page">
           <Masthead label="Profile" index="01" />
-          <div className="mt-12 grid gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
+          <div className="mt-4 grid gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
             <div>
               <h2 className="font-display text-headline leading-tight">
-                An engineer by training, a political scientist by instinct, and a storyteller by
-                trade.
+                An engineer by training, a political scientist by instinct, and a{" "}
+                <em className="text-signal">storyteller</em> by trade.
               </h2>
               <div className="mt-8 flex flex-col gap-5 font-sans text-lg leading-8 text-foreground/80">
                 {BIO.map((paragraph) => (
@@ -267,11 +255,11 @@ function AboutPage() {
       <section id="daheeh" className="bg-foreground px-5 py-20 text-background sm:px-8 lg:py-28">
         <div className="mx-auto max-w-page">
           <Masthead label="Screen & audio" index="02" tone="paper" />
-          <div className="mt-12 flex flex-wrap items-end justify-between gap-6">
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
             <h2 className="font-display text-headline leading-tight">
               Thirty episodes of the biggest show in the Arab world.
             </h2>
-            <p lang="ar" dir="rtl" className="headline-ar text-6xl text-poster sm:text-7xl">
+            <p lang="ar" dir="rtl" className="headline-ar text-6xl text-red-lit sm:text-7xl">
               الدحيح
             </p>
           </div>
@@ -290,7 +278,9 @@ function AboutPage() {
                   {item.body}
                 </p>
                 <p className="mt-8 border-t border-background/15 pt-5">
-                  <span className="font-mono text-4xl font-bold text-poster">{item.figure}</span>
+                  <span className="font-display font-medium text-5xl text-red-lit">
+                    {item.figure}
+                  </span>
                   <span className="label-sm mt-2 block text-background/50">{item.figureLabel}</span>
                 </p>
               </article>
@@ -303,10 +293,10 @@ function AboutPage() {
       <section id="books" className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-page">
           <Masthead label="Books" index="03" />
-          <div className="mt-12 max-w-3xl">
+          <div className="mt-4 max-w-3xl">
             <h2 className="font-display text-headline leading-tight">
-              Seven books on <span className="text-poster">power</span>, genius and the stories
-              history left out.
+              Seven books on <em className="text-signal">power</em>, genius and the stories history
+              left out.
             </h2>
             <p className="mt-4 font-sans text-base leading-7 text-muted">
               Published with Kayan and Dar El Shorouk. Biography written with the pace of a thriller
@@ -328,7 +318,7 @@ function AboutPage() {
                       alt={`Cover of ${book.title} (${book.titleAr})`}
                       loading="lazy"
                       decoding="async"
-                      className="max-h-full w-auto shadow-[0_18px_30px_-12px_oklch(0.18_0.01_65/0.55)] transition-transform duration-300 hover:-translate-y-1"
+                      className="max-h-full w-auto shadow-[0_18px_30px_-12px_rgb(20_14_12/0.6)] transition-transform duration-300 hover:-translate-y-1"
                     />
                   </picture>
                 </div>
@@ -393,7 +383,7 @@ function AboutPage() {
       >
         <div className="mx-auto max-w-page">
           <Masthead label="Timeline" index="04" />
-          <h2 className="font-display mt-12 text-headline leading-tight">
+          <h2 className="font-display mt-4 text-headline leading-tight">
             From engineering to the screen.
           </h2>
 
@@ -403,7 +393,7 @@ function AboutPage() {
                 key={entry.year + entry.title}
                 className="grid gap-2 border-b border-foreground/15 py-7 md:grid-cols-[8rem_16rem_1fr] md:gap-8"
               >
-                <span className="font-mono text-3xl font-bold leading-none text-poster">
+                <span className="font-display font-medium text-4xl leading-none text-signal">
                   {entry.year}
                 </span>
                 <span>
@@ -423,7 +413,7 @@ function AboutPage() {
       <section id="now" className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-page">
           <Masthead label="Now" index="05" />
-          <h2 className="font-display mt-12 text-headline leading-tight">
+          <h2 className="font-display mt-4 text-headline leading-tight">
             Film, geopolitics, and a Harvard case.
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
@@ -497,7 +487,7 @@ function AboutPage() {
                 {CONTACT_EMAIL}
               </a>
               <div className="mt-10">
-                <Wordmark size="lg" />
+                <Wordmark size="lg" tone="ink" />
               </div>
             </div>
             <ul className="border-t border-foreground">

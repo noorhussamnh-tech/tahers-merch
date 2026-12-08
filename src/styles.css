@@ -19,63 +19,50 @@
  */
 
 @theme {
-  /* --- Ground and ink ---------------------------------------------------- */
-  --color-background: oklch(0.965 0.012 83);
-  --color-foreground: oklch(0.18 0.01 65);
-  --color-muted: oklch(0.48 0.018 65);
-  /* The one accent. Deep red, close to the burgundy cap itself. */
-  --color-signal: oklch(0.36 0.1 20);
-  --color-signal-foreground: oklch(0.97 0.01 83);
-  /* The poster's brighter brick red, for banners, stamps and the ticker. */
-  --color-poster: oklch(0.5 0.17 28);
-  --color-poster-foreground: oklch(0.97 0.01 83);
-  --color-border: oklch(0.79 0.018 75);
-  /* A half-step off the ground, for image beds and panels. */
-  --color-surface: oklch(0.92 0.02 85);
-  --color-card: oklch(0.985 0.006 83);
-  --color-success: oklch(0.45 0.08 155);
-  --color-error: oklch(0.47 0.16 25);
+  /*
+   * Taher's own brand, from taherelmoatazbellah.vercel.app: warm charcoal
+   * pulled from the wood panelling in his portrait, off-white document stock,
+   * and one oxblood red used sparingly. The event is a campaign inside his
+   * brand, so it takes his palette; the poster is the only loud thing.
+   */
+  --color-background: #f2eee8;
+  --color-foreground: #2b2624;
+  --color-muted: #5b5552;
+  --color-signal: #b3162d;
+  --color-signal-foreground: #ffffff;
+  --color-poster: #b3162d;
+  --color-poster-foreground: #ffffff;
+  /* Red for small text on charcoal, and secondary text on charcoal. */
+  --color-red-lit: #ea5466;
+  --color-fog: #b3aaa4;
+  --color-ink-2: #342e2c;
+  --color-border: rgb(10 9 9 / 0.16);
+  --color-surface: #e7e1d9;
+  --color-card: #ffffff;
+  --color-success: #2f6b4f;
+  --color-error: #b3162d;
 
-  /* The two cap colours, for swatches and chips. */
   --color-cap-green: oklch(0.36 0.06 160);
   --color-cap-burgundy: oklch(0.31 0.12 18);
 
-  /*
-   * Aliases kept so the whole storefront did not have to be rewritten when the
-   * palette changed. `cream`, `ink`, `line`, `paper` and `accent` are the names
-   * the components already use; they now resolve to the values above.
-   */
   --color-cream: var(--color-background);
   --color-ink: var(--color-foreground);
   --color-line: var(--color-border);
   --color-paper: var(--color-card);
   --color-accent: var(--color-signal);
 
-  /* --- Faces ------------------------------------------------------------- */
-  /*
-   * The logo, and only the logo. Playfair Display at 900 italic: heavy, high
-   * contrast, and slanted hard. It carries the whole brand's personality in
-   * one word, which is why nothing else on the page is allowed to be italic --
-   * a flourish that appears twice stops being a flourish.
-   */
-  --font-logo: "Playfair Display", Georgia, serif;
-  /* Editorial headings. High contrast, a little bookish. */
-  /*
-   * English headings. The same heavy grotesque as the ticket button, so the
-   * page has two voices only: Lalezar for Arabic, Manrope 800 for English.
-   */
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  /* Running text and form controls. */
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  /*
-   * Navigation, prices, labels, status chips. Typewriter rather than grotesque,
-   * letterspaced hard -- this is the face doing most of the design's work.
-   */
-  --font-mono: "Courier Prime", ui-monospace, monospace;
-  /* All Arabic. One family across headings and body so the script stays even. */
-  --font-arabic: "IBM Plex Sans Arabic", ui-sans-serif, sans-serif;
-  /* The poster's headline face: a heavy Arabic display for event headlines. */
-  --font-headline: "Lalezar", "IBM Plex Sans Arabic", sans-serif;
+  /* --- Faces: the personal site's -------------------------------------- */
+  /* Headings and the name. */
+  --font-display: "Cormorant Garamond", Garamond, Baskerville, Georgia, serif;
+  --font-logo: var(--font-display);
+  /* Running text, forms and buttons. */
+  --font-sans: "Poppins", "Helvetica Neue", Arial, sans-serif;
+  /* Labels, navigation, captions. */
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Arabic body. */
+  --font-arabic: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  /* Arabic display: the name and the headlines. */
+  --font-headline: "Amiri", "Traditional Arabic", "Times New Roman", serif;
 
   /* Wider than a typical editorial measure; the design runs close to the edge. */
   --spacing-page: 1500px;
@@ -92,8 +79,8 @@
 @theme {
   --text-display: clamp(2.5rem, 6vw, 4.5rem);
   --text-display--line-height: 1.35;
-  --text-headline: clamp(1.875rem, 4vw, 3rem);
-  --text-headline--line-height: 1.4;
+  --text-headline: clamp(2.2rem, 1.6rem + 2.8vw, 4rem);
+  --text-headline--line-height: 1.05;
   --text-title: clamp(1.375rem, 2.4vw, 1.875rem);
   --text-title--line-height: 1.5;
 }
@@ -181,25 +168,34 @@
    */
   .label {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   .label-sm {
     font-family: var(--font-mono);
-    font-size: 0.5625rem;
-    letter-spacing: 0.2em;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   /* Kept under its old name so existing markup does not have to change. */
   .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-muted);
+    color: var(--color-signal);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 36px;
+    height: 1px;
+    background: currentColor;
   }
 
   .eyebrow-ar {
@@ -228,17 +224,17 @@
    */
   .cta {
     font-family: var(--font-sans);
-    font-weight: 800;
-    font-size: 0.875rem;
-    letter-spacing: 0.08em;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   /* Navigation and buttons: mono, English, letterspaced. */
   .control {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 }
@@ -250,8 +246,8 @@
 @layer components {
   .headline-ar {
     font-family: var(--font-headline);
-    font-weight: 400;
-    line-height: 1.15;
+    font-weight: 700;
+    line-height: 1.35;
     text-wrap: balance;
   }
 
@@ -277,17 +273,12 @@
     --notch: 10px;
     mask:
       radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
-      radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100%
-        no-repeat;
+      radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
   }
 
   /* The dashed perforation between a ticket's body and its stub. */
   .perforation {
-    background-image: linear-gradient(
-      to bottom,
-      var(--color-border) 55%,
-      transparent 0
-    );
+    background-image: linear-gradient(to bottom, var(--color-border) 55%, transparent 0);
     background-size: 1px 12px;
     background-repeat: repeat-y;
     width: 1px;
@@ -324,11 +315,23 @@
   }
 }
 
-/* English headings: heavy and tight, to sit beside Lalezar. */
+/* English headings: Cormorant at 500, as on the personal site. */
 @utility font-display {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Film grain over everything, as on the personal site. */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 /* Hides content visually but leaves it for screen readers. */

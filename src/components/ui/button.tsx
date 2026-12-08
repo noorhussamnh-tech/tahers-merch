@@ -21,7 +21,7 @@ const button = cva(
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm",
     // Mono, letterspaced hard: the design's signature, and what keeps a button
     // reading as a control rather than as prose.
-    "font-mono text-[11px] uppercase tracking-[0.2em]",
+    "font-mono text-xs uppercase tracking-[0.12em]",
     "transition-colors duration-150",
     "disabled:pointer-events-none disabled:opacity-40",
     // Controls read left to right whatever section they sit in.
@@ -41,7 +41,7 @@ const button = cva(
         signal: "bg-signal text-signal-foreground hover:bg-foreground",
         // The poster's red, for the ticket call to action.
         poster:
-          "font-sans text-sm font-extrabold tracking-[0.08em] bg-poster text-poster-foreground shadow-[0_6px_0_-2px_oklch(0.18_0.01_65)] hover:bg-foreground active:translate-y-0.5 active:shadow-none",
+          "font-sans text-sm font-semibold tracking-[0.1em] bg-poster text-poster-foreground hover:bg-foreground active:translate-y-px",
       },
       size: {
         sm: "h-9 px-4",

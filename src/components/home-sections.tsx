@@ -71,7 +71,7 @@ export function Hero({ product }: { product: Product | undefined }) {
       {/* A low red glow behind the poster, the only decoration. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_40%,oklch(0.5_0.17_28/0.35),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_40%,rgb(179_22_45/0.22),transparent_55%)]"
       />
 
       <div className="relative mx-auto grid max-w-page items-center gap-14 px-5 pb-20 pt-12 sm:px-8 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-20">
@@ -82,11 +82,8 @@ export function Hero({ product }: { product: Product | undefined }) {
             حفل إطلاق رواية
           </p>
 
-          <h1 className="headline-ar mt-6 text-[3.6rem] leading-[1.05] sm:text-[5.5rem] lg:text-[7rem]">
-            {titleWords.join(" ")}{" "}
-            <span className="text-poster [text-shadow:0_0_40px_oklch(0.5_0.17_28/0.45)]">
-              {lastWord}
-            </span>
+          <h1 className="headline-ar mt-6 text-[3.6rem] leading-[1.2] sm:text-[5.5rem] lg:text-[7rem]">
+            {titleWords.join(" ")} <span className="text-red-lit">{lastWord}</span>
           </h1>
 
           <p className="mt-5 font-arabic text-xl font-semibold leading-9 text-background/85 sm:text-2xl">
@@ -95,7 +92,7 @@ export function Hero({ product }: { product: Product | undefined }) {
 
           <p className="mt-5 flex flex-wrap items-center gap-x-3 font-headline text-2xl sm:text-3xl">
             <span>{EVENT.lineup[0]}</span>
-            <span className="text-poster" aria-label="و">
+            <span className="text-red-lit" aria-label="و">
               ×
             </span>
             <span>{EVENT.lineup[1]}</span>
@@ -121,7 +118,7 @@ export function Hero({ product }: { product: Product | undefined }) {
 
         {/* The poster, pinned to the page. */}
         <div className="relative mx-auto w-full max-w-[460px]">
-          <div className="rotate-[2deg] bg-background p-2 shadow-[0_40px_80px_-20px_oklch(0_0_0/0.7)] transition-transform duration-500 hover:rotate-0">
+          <div className="rotate-[2deg] bg-background p-2 shadow-[0_40px_80px_-20px_rgb(0_0_0/0.6)] transition-transform duration-500 hover:rotate-0">
             <ProductImage
               image={image}
               sizes="(min-width: 1024px) 460px, 92vw"
@@ -184,7 +181,7 @@ export function Countdown({ className }: { className?: string }) {
             className="flex w-[4.4rem] flex-col items-center border border-background/20 bg-background/[0.04] py-3 sm:w-24"
           >
             <span
-              className="font-mono text-3xl font-bold tabular-nums leading-none sm:text-4xl"
+              className="font-display font-medium text-4xl tabular-nums leading-none sm:text-5xl"
               dir="ltr"
             >
               {parts === null ? "--" : String(parts[index]).padStart(2, "0")}
@@ -207,7 +204,7 @@ export function FactsBand() {
     { label: "الساعة", value: EVENT.timeLine },
   ];
   return (
-    <section className="border-y-4 border-foreground bg-poster text-poster-foreground">
+    <section className="bg-poster text-poster-foreground">
       <dl dir="rtl" className="mx-auto grid max-w-page sm:grid-cols-3">
         {facts.map((fact) => (
           <div
@@ -280,14 +277,9 @@ export function NightSection() {
   return (
     <section id="night" className="scroll-mt-28 px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-page">
-        <div className="rule-double flex items-center justify-between gap-4 pb-2 pt-3">
-          <span className="label-sm">The night</span>
-          <span dir="rtl" className="font-arabic text-xs text-muted">
-            البرنامج · {EVENT.dateLine} · {EVENT.timeLine}
-          </span>
-        </div>
+        <p className="eyebrow">The night</p>
 
-        <h2 dir="rtl" className="headline-ar mt-10 text-right text-5xl sm:text-6xl lg:text-7xl">
+        <h2 dir="rtl" className="headline-ar mt-6 text-right text-5xl sm:text-6xl lg:text-7xl">
           حفل إطلاق رواية <span className="text-poster">الحرب العالمية الثانية</span>
         </h2>
 
@@ -369,7 +361,10 @@ export function AuthorTeaser() {
                 key={stat.label}
                 className="border-l border-background/20 py-5 pl-3 last:border-l-0"
               >
-                <dd className="font-mono text-4xl font-bold leading-none sm:text-5xl" dir="ltr">
+                <dd
+                  className="font-display font-medium text-4xl leading-none sm:text-5xl"
+                  dir="ltr"
+                >
                   {stat.value}
                 </dd>
                 <dt className="mt-2 font-arabic text-sm text-background/60">{stat.label}</dt>
@@ -629,14 +624,14 @@ export function SiteFooter() {
   return (
     <footer
       id="site-footer"
-      className="border-t-4 border-foreground bg-foreground px-5 py-14 text-background sm:px-8"
+      className="border-t border-white/15 bg-foreground px-5 py-14 text-background sm:px-8"
     >
       <div className="mx-auto grid max-w-page gap-12 md:grid-cols-[1.2fr_1fr_1fr]">
         <div className="flex flex-col items-start gap-5">
           <Link to="/about" aria-label="About Taher">
             <Wordmark tone="paper" />
           </Link>
-          <p dir="rtl" className="font-headline text-xl text-poster">
+          <p dir="rtl" className="font-headline text-xl text-red-lit">
             {EVENT.title} · {EVENT.dateLine}
           </p>
         </div>
