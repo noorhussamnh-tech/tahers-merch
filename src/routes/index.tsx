@@ -34,9 +34,9 @@ function HomePage() {
       <Hero product={ticket} />
       <FactsBand />
       <NightSection />
-      <AuthorTeaser />
       <TicketSection product={ticket} />
       <FaqSection />
+      <AuthorTeaser />
       <SiteFooter />
       <StickyTicketBar product={ticket} />
 

@@ -24,7 +24,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#2B2624" },
+      { name: "theme-color", content: "#0C0606" },
       // Arabic, because the audience reads Arabic and this is what a share
       // card on WhatsApp or Instagram shows.
       { title: pageTitle("الحرب العالمية الثالثة · ٢٦ ديسمبر") },
@@ -60,7 +60,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // The four families the design uses, only the weights actually used.
         // `display=swap` so the Arabic renders in a fallback rather than not
         // at all while the serif loads.
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap",
       },
     ],
   }),
@@ -98,8 +98,8 @@ function RootDocument() {
           position="bottom-center"
           toastOptions={{
             style: {
-              background: "#FFFFFF",
-              color: "#2B2624",
+              background: "#FBF7F4",
+              color: "#0C0606",
               border: "1px solid rgba(10,9,9,.16)",
               borderRadius: "0.25rem",
               fontFamily: "Poppins, sans-serif",

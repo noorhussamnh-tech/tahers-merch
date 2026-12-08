@@ -21,27 +21,28 @@
 
 @theme {
   /*
-   * Taher's own brand, from taherelmoatazbellah.vercel.app: warm charcoal
-   * pulled from the wood panelling in his portrait, off-white document stock,
-   * and one oxblood red used sparingly. The event is a campaign inside his
-   * brand, so it takes his palette; the poster is the only loud thing.
+   * The Heartbeat Productions palette (from the Heartbeat investor deck):
+   * near-black with a crimson glow, warm paper for light sections, one deep
+   * crimson for accents on paper and a coral red for accents on black. Fonts
+   * are the deck's too: Cormorant Garamond and Poppins, nothing else (Amiri
+   * stands in for Arabic, which the deck does not set).
    */
-  --color-background: #f2eee8;
-  --color-foreground: #2b2624;
-  --color-muted: #5b5552;
-  --color-signal: #b3162d;
+  --color-background: #f2eae4;
+  --color-foreground: #0c0606;
+  --color-muted: #706260;
+  --color-signal: #9e1620;
   --color-signal-foreground: #ffffff;
-  --color-poster: #b3162d;
+  --color-poster: #9e1620;
   --color-poster-foreground: #ffffff;
   /* Red for small text on charcoal, and secondary text on charcoal. */
-  --color-red-lit: #ea5466;
-  --color-fog: #b3aaa4;
-  --color-ink-2: #342e2c;
+  --color-red-lit: #e5584b;
+  --color-fog: #b5aaa6;
+  --color-ink-2: #1b080a;
   --color-border: rgb(10 9 9 / 0.16);
-  --color-surface: #e7e1d9;
-  --color-card: #ffffff;
+  --color-surface: #e9dfd8;
+  --color-card: #fbf7f4;
   --color-success: #2f6b4f;
-  --color-error: #b3162d;
+  --color-error: #9e1620;
 
   --color-cap-green: oklch(0.36 0.06 160);
   --color-cap-burgundy: oklch(0.31 0.12 18);
@@ -58,8 +59,8 @@
   --font-logo: var(--font-display);
   /* Running text, forms and buttons. */
   --font-sans: "Poppins", "Helvetica Neue", Arial, sans-serif;
-  /* Labels, navigation, captions. */
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Labels, navigation, captions: Poppins, small and letterspaced, as in the deck. */
+  --font-mono: "Poppins", "Helvetica Neue", Arial, sans-serif;
   /* Arabic body. */
   --font-arabic: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
   /* Arabic display: the name and the headlines. */
@@ -170,14 +171,16 @@
   .label {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
+    font-weight: 500;
     text-transform: uppercase;
   }
 
   .label-sm {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
+    font-weight: 500;
     text-transform: uppercase;
   }
 
@@ -235,7 +238,8 @@
   .control {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
+    font-weight: 500;
     text-transform: uppercase;
   }
 }
@@ -319,8 +323,8 @@
 /* English headings: Cormorant at 500, as on the personal site. */
 @utility font-display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  letter-spacing: -0.005em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 

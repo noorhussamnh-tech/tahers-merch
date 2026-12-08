@@ -71,7 +71,7 @@ export function Hero({ product }: { product: Product | undefined }) {
       {/* A low red glow behind the poster, the only decoration. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_40%,rgb(179_22_45/0.22),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_40%,rgb(158_22_32/0.22),transparent_55%)]"
       />
 
       <div className="relative mx-auto grid max-w-page items-center gap-14 px-5 pb-20 pt-12 sm:px-8 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-20">
@@ -660,9 +660,9 @@ export function SiteFooter() {
               {[
                 { label: "THE NIGHT", to: "/" as const, hash: "night" },
                 { label: UI.getTickets, to: "/" as const, hash: "tickets" },
-                { label: "ABOUT TAHER", to: "/about" as const },
-                { label: UI.trackOrder, to: "/track" as const },
                 { label: "FAQ", to: "/" as const, hash: "faq" },
+                { label: UI.trackOrder, to: "/track" as const },
+                { label: "ABOUT TAHER", to: "/about" as const },
                 { label: "TERMS & PRIVACY", to: "/privacy" as const },
               ].map((item) => (
                 <li key={item.label}>

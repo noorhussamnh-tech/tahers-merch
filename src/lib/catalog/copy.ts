@@ -16,8 +16,8 @@
 export const NAV: readonly { label: string; to: "/" | "/about"; hash?: string }[] = [
   { label: "THE NIGHT", to: "/", hash: "night" },
   { label: "TICKETS", to: "/", hash: "tickets" },
-  { label: "ABOUT TAHER", to: "/about" },
   { label: "FAQ", to: "/", hash: "faq" },
+  { label: "ABOUT TAHER", to: "/about" },
 ];
 
 /** English functional labels. */
