@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "../src";
+@import "./styles/about-tem.css";
 
 /*
  * Taher's Merch design system.
