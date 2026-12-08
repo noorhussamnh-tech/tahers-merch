@@ -12,6 +12,7 @@
  */
 import { requireSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { ApiError } from "@/lib/errors";
+import { emailTicketAsAdmin } from "@/lib/api/ticket-email";
 import type { FulfilmentStatus, PaymentMethod, PaymentStatus } from "@/lib/domain/types";
 
 export interface AdminProduct {
@@ -73,6 +74,12 @@ function fail(error: { message?: string } | null, context: string): never {
       "Stock cannot go below the units already reserved for unpaid orders.",
     );
   }
+  if (raw.includes("no_such_account")) {
+    throw new ApiError(
+      "no_such_account",
+      "No account with that email. Create it in Supabase first (Authentication > Users > Add user).",
+    );
+  }
   if (raw.includes("order_not_found")) {
     throw new ApiError("order_not_found", "That order no longer exists.");
   }
@@ -101,6 +108,14 @@ export async function isAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc("tc_is_admin");
   // A signed-out caller gets an error rather than false; either way they are
   // not an administrator.
+  if (error) return false;
+  return data === true;
+}
+
+/** Admin or door staff: may use /door. */
+export async function canWorkDoor(): Promise<boolean> {
+  const supabase = requireSupabaseBrowserClient();
+  const { data, error } = await supabase.rpc("tc_can_work_door");
   if (error) return false;
   return data === true;
 }
@@ -216,4 +231,46 @@ export function doorAdmit(orderNumber: string, count: number): Promise<DoorCard>
 
 export function doorGuestList(): Promise<DoorCard[]> {
   return rpc<DoorCard[]>("tc_door_guest_list");
+}
+
+/* ------------------------------------------------------------ door staff */
+
+export interface DoorStaffMember {
+  readonly email: string;
+  readonly addedAt: string;
+}
+
+export function listDoorStaff(): Promise<DoorStaffMember[]> {
+  return rpc<DoorStaffMember[]>("tc_admin_door_staff");
+}
+
+export function addDoorStaff(email: string): Promise<DoorStaffMember[]> {
+  return rpc<DoorStaffMember[]>("tc_admin_add_door_staff", { p_email: email.trim() });
+}
+
+export function removeDoorStaff(email: string): Promise<DoorStaffMember[]> {
+  return rpc<DoorStaffMember[]>("tc_admin_remove_door_staff", { p_email: email });
+}
+
+/* ------------------------------------------------------------ ticket email */
+
+const EMAIL_RESULT: Record<string, string> = {
+  sent: "Ticket emailed.",
+  already_sent: "Ticket was already emailed.",
+  no_email: "This booking has no email address.",
+  not_eligible: "Only paid, live ticket bookings can be emailed a ticket.",
+  not_configured: "Email is not set up (RESEND_API_KEY).",
+  not_found: "That booking no longer exists.",
+  failed:
+    "The email was not accepted. Until a domain is verified in Resend, it can only reach the Resend account owner.",
+};
+
+/** Sends (or re-sends) a paid booking its QR ticket by email. */
+export async function emailTicket(orderNumber: string): Promise<{ ok: boolean; message: string }> {
+  const supabase = requireSupabaseBrowserClient();
+  const { data } = await supabase.auth.getSession();
+  const { result } = await emailTicketAsAdmin({
+    data: { orderNumber, accessToken: data.session?.access_token ?? "" },
+  });
+  return { ok: result === "sent", message: EMAIL_RESULT[result] ?? result };
 }

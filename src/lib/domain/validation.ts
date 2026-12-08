@@ -62,12 +62,13 @@ export const deliveryAddressSchema = z.object({
 export const customerSchema = z.object({
   fullName: trimmed(120).min(2, "Enter the name the booking should be under."),
   mobile: mobileSchema,
-  // Optional by the brief. An empty string is treated as absent rather than
-  // as an invalid address, because a browser submits "" for an untouched field.
+  // Required: the QR ticket is emailed here once the booking is paid.
   email: z
-    .union([z.literal(""), z.string().trim().email("Enter a valid email address.").max(200)])
-    .optional()
-    .transform((value) => (value === "" ? undefined : value)),
+    .string({ required_error: "Enter your email: your ticket is sent there." })
+    .trim()
+    .min(1, "Enter your email: your ticket is sent there.")
+    .email("Enter a valid email address.")
+    .max(200),
 });
 
 export const checkoutSchema = z.object({

@@ -86,7 +86,7 @@ export const FAQ = [
     id: "door",
     question: "WHAT DO I SHOW AT THE DOOR?",
     answer:
-      "Your QR ticket, which appears as soon as you pay. Screenshot it, or find it again any time under Find my booking. One booking covers everyone on it, up to six people. If your phone is dead, give us the mobile number you booked with.",
+      "Your QR ticket. It appears on screen as soon as you pay and is emailed to you too. Screenshot it, or find it again any time under Find my booking. One booking covers everyone on it, up to six people. If your phone is dead, give us the mobile number you booked with.",
   },
   {
     id: "where",
@@ -98,7 +98,7 @@ export const FAQ = [
     id: "pay",
     question: "HOW DO I PAY?",
     answer:
-      "Online only, with any debit or credit card. Choose your tickets, enter your name and mobile number, and you are taken to a secure payment page. The moment the payment goes through, your booking is confirmed and your QR ticket appears on screen. Screenshot it. There is no payment at the door.",
+      "Online only, with any debit or credit card. Choose your tickets, enter your name, mobile number and email, and you are taken to a secure payment page. The moment the payment goes through, your booking is confirmed: your QR ticket appears on screen and is emailed to you. There is no payment at the door.",
   },
   {
     id: "refund",

@@ -23,6 +23,7 @@
  */
 import { getServiceClient } from "@/lib/supabase/service.server";
 import { verifyHmac } from "./hmac";
+import { sendTicketEmail } from "@/lib/notify/ticket-email.server";
 
 /** Paymob's transaction object, as much of it as we read. */
 interface PaymobTransaction {
@@ -184,5 +185,19 @@ export async function handlePaymobWebhook(request: Request): Promise<Response> {
     return json(500, { error: "confirm_failed" });
   }
 
-  return json(200, { result: (data as { result?: string })?.result ?? "confirmed", orderNumber });
+  const result = (data as { result?: string })?.result ?? "confirmed";
+
+  /*
+   * Email the buyer their ticket. Awaited, because a serverless function may
+   * be frozen the moment it responds; sendTicketEmail never throws and sends
+   * at most once per booking, so a redelivered callback is harmless.
+   */
+  if (result === "confirmed" || result === "already_paid") {
+    const emailed = await sendTicketEmail(orderNumber);
+    if (emailed !== "sent" && emailed !== "already_sent") {
+      console.warn("[tickets] ticket not emailed", orderNumber, emailed);
+    }
+  }
+
+  return json(200, { result, orderNumber });
 }

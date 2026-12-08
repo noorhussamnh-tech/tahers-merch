@@ -16,8 +16,13 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
+  addDoorStaff,
   confirmTransfer,
+  emailTicket,
   isAdmin,
+  listDoorStaff,
+  removeDoorStaff,
+  type DoorStaffMember,
   listOrders,
   listProducts,
   listZones,
@@ -29,6 +34,7 @@ import {
   type AdminZone,
 } from "@/lib/admin/api";
 import { Button } from "@/components/ui/button";
+import { SignIn, SignOutButton } from "@/components/staff-sign-in";
 import {
   downloadOrdersCsv,
   orderDate,
@@ -107,95 +113,6 @@ function AdminPage() {
   return <AdminConsole email={email} />;
 }
 
-/* -------------------------------------------------------------- sign in */
-
-function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-
-    if (error) {
-      // One message for a wrong password and an unknown address alike: the
-      // sign-in form should not tell a stranger which addresses exist.
-      toast.error("Those sign-in details were not accepted.");
-      return;
-    }
-    onSignedIn();
-  }
-
-  return (
-    <div className="mx-auto flex min-h-[70vh] max-w-sm flex-col justify-center px-5">
-      <h1 className="font-display text-3xl text-foreground">Admin</h1>
-
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="font-sans text-xs text-muted">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="h-12 border border-border bg-background px-3 font-sans text-sm text-foreground outline-none focus:border-signal"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="font-sans text-xs text-muted">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="h-12 border border-border bg-background px-3 font-sans text-sm text-foreground outline-none focus:border-signal"
-          />
-        </div>
-
-        <Button type="submit" size="lg" disabled={busy} className="mt-2">
-          {busy ? "Signing in…" : "Sign in"}
-        </Button>
-      </form>
-
-      <p className="mt-6 font-sans text-xs leading-relaxed text-muted">
-        There is no sign-up. Accounts are created in Supabase and added to the administrator list by
-        hand.
-      </p>
-    </div>
-  );
-}
-
-function SignOutButton() {
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={async () => {
-        await getSupabaseBrowserClient()?.auth.signOut();
-        window.location.reload();
-      }}
-    >
-      Sign out
-    </Button>
-  );
-}
-
 /* ------------------------------------------------------------- console */
 
 /**
@@ -208,7 +125,7 @@ function SignOutButton() {
  */
 // No shipping tab: tickets are not delivered. ShippingPanel is kept for the
 // cap orders' history should delivery ever come back.
-const ADMIN_TABS = ["products", "orders", "details"] as const;
+const ADMIN_TABS = ["products", "orders", "details", "staff"] as const;
 type AdminTab = (typeof ADMIN_TABS)[number];
 
 function AdminConsole({ email }: { email: string }) {
@@ -239,7 +156,13 @@ function AdminConsole({ email }: { email: string }) {
               tab === name ? "border-signal text-signal" : "border-transparent text-muted",
             )}
           >
-            {name === "details" ? "booking details" : name === "products" ? "tickets" : name}
+            {name === "details"
+              ? "booking details"
+              : name === "products"
+                ? "tickets"
+                : name === "staff"
+                  ? "door staff"
+                  : name}
           </button>
         ))}
       </nav>
@@ -248,7 +171,102 @@ function AdminConsole({ email }: { email: string }) {
         {tab === "products" && <ProductsPanel />}
         {tab === "orders" && <OrdersPanel />}
         {tab === "details" && <OrderDetailsPanel />}
+        {tab === "staff" && <DoorStaffPanel />}
       </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- door staff */
+
+/**
+ * Who may use /door without being an administrator. A door-staff account can
+ * scan, look up and admit; it cannot see this page, the prices or the orders.
+ */
+function DoorStaffPanel() {
+  const [staff, setStaff] = useState<DoorStaffMember[] | null>(null);
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    listDoorStaff()
+      .then(setStaff)
+      .catch((error: Error) => toast.error(error.message));
+  }, []);
+
+  async function add(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      setStaff(await addDoorStaff(email));
+      toast.success(`${email.trim()} can now use the door.`);
+      setEmail("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not add.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(address: string) {
+    try {
+      setStaff(await removeDoorStaff(address));
+      toast.success(`${address} removed from the door.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not remove.");
+    }
+  }
+
+  return (
+    <div className="max-w-xl">
+      <h2 className="font-display text-2xl text-foreground">Door staff</h2>
+      <ol className="mt-3 list-decimal space-y-1 pl-5 font-sans text-sm leading-relaxed text-muted">
+        <li>
+          In Supabase: Authentication &gt; Users &gt; Add user, with their email and a password.
+        </li>
+        <li>Add that email below.</li>
+        <li>
+          They open <span className="text-foreground">/door</span> on their phone and sign in. They
+          can scan and admit, and nothing else.
+        </li>
+      </ol>
+
+      <form onSubmit={add} className="mt-6 flex gap-2">
+        <label htmlFor="staff-email" className="sr-only">
+          Email
+        </label>
+        <input
+          id="staff-email"
+          type="email"
+          required
+          placeholder="name@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="h-11 min-w-0 flex-1 border border-border bg-background px-3 font-sans text-sm text-foreground outline-none focus:border-signal"
+        />
+        <Button type="submit" disabled={busy}>
+          {busy ? "Adding…" : "Add"}
+        </Button>
+      </form>
+
+      <ul className="mt-6 divide-y divide-border border-y border-border">
+        {staff === null && <li className="py-3 font-sans text-sm text-muted">Loading…</li>}
+        {staff?.length === 0 && (
+          <li className="py-3 font-sans text-sm text-muted">
+            Nobody yet. Administrators can always use the door.
+          </li>
+        )}
+        {staff?.map((member) => (
+          <li key={member.email} className="flex items-center justify-between gap-4 py-3">
+            <span className="min-w-0 truncate font-sans text-sm text-foreground">
+              {member.email}
+            </span>
+            <Button variant="outline" size="sm" onClick={() => void remove(member.email)}>
+              Remove
+            </Button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -491,10 +509,26 @@ function OrderCard({ order, onChanged }: { order: AdminOrder; onChanged: () => v
     setBusy(true);
     try {
       await confirmTransfer(order.orderNumber, reference);
-      toast.success("Transfer confirmed. This order can be shipped.");
+      toast.success("Transfer confirmed. This booking is valid at the door.");
+      if (order.customerEmail) {
+        const emailed = await emailTicket(order.orderNumber).catch(() => null);
+        if (emailed) (emailed.ok ? toast.success : toast.error)(emailed.message);
+      }
       onChanged();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not confirm the transfer.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendTicket() {
+    setBusy(true);
+    try {
+      const { ok, message } = await emailTicket(order.orderNumber);
+      (ok ? toast.success : toast.error)(message);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not email the ticket.");
     } finally {
       setBusy(false);
     }
@@ -630,6 +664,29 @@ function OrderCard({ order, onChanged }: { order: AdminOrder; onChanged: () => v
           </Button>
         </div>
       )}
+
+      {order.paymentStatus === "paid" &&
+        order.fulfilmentStatus !== "cancelled" &&
+        !order.address["governorate"] && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+            <p className="font-sans text-xs text-muted">
+              {order.customerEmail
+                ? `QR ticket goes to ${order.customerEmail}.`
+                : "No email on this booking. The QR is on their booking page."}
+            </p>
+            {order.customerEmail && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={sendTicket}
+              >
+                Email ticket
+              </Button>
+            )}
+          </div>
+        )}
 
       {order.paymentReference && (
         <p className="mt-3 font-sans text-xs text-muted">

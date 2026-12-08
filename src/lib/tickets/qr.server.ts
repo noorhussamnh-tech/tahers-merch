@@ -35,6 +35,22 @@ export async function ticketQrSvg(orderNumber: string): Promise<string | null> {
   });
 }
 
+/**
+ * The same QR as a PNG, for email: most mail apps will not show SVG. Black on
+ * white with a quiet zone, large enough to scan off a phone screen.
+ */
+export async function ticketQrPng(orderNumber: string): Promise<Buffer | null> {
+  if (!ticketSigningConfigured()) return null;
+  const payload = await signTicket(secret(), orderNumber);
+  return QRCode.toBuffer(payload, {
+    type: "png",
+    errorCorrectionLevel: "M",
+    margin: 2,
+    width: 480,
+    color: { dark: "#0c0606", light: "#ffffff" },
+  });
+}
+
 export function verifyTicketPayload(payload: string): Promise<string | null> {
   return verifyTicket(secret(), payload);
 }

@@ -836,4 +836,66 @@ begin
 end;
 $$;
 
+\echo '== door staff: the door and nothing else ==============================='
+
+do $$
+declare o jsonb; num text; admin_id uuid; door_id uuid := gen_random_uuid(); list jsonb;
+begin
+  insert into auth.users (id, email) values (door_id, 'Door.Person@example.com');
+  select auth_user_id into admin_id from tc_admins limit 1;
+
+  -- Not on any list yet: no door.
+  perform set_config('request.jwt.claim.sub', door_id::text, true);
+  perform assert(tc_can_work_door() is false, 'door staff: not before being added');
+  perform assert(expect_error('select tc_door_guest_list()') like '%not_authorized%',
+    'door staff: refused before being added');
+
+  -- Only an admin can add, and only an existing account.
+  perform assert(expect_error('select tc_admin_add_door_staff(''door.person@example.com'')') like '%not_authorized%',
+    'door staff: cannot add themselves');
+  perform set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform assert(expect_error('select tc_admin_add_door_staff(''nobody@example.com'')') like '%no_such_account%',
+    'door staff: unknown address refused');
+  list := tc_admin_add_door_staff('  DOOR.person@example.com ');
+  perform assert(jsonb_array_length(list) = 1 and list -> 0 ->> 'email' = 'door.person@example.com',
+    'door staff: added, case-insensitively');
+  list := tc_admin_add_door_staff('door.person@example.com');
+  perform assert(jsonb_array_length(list) = 1, 'door staff: adding twice is harmless');
+  perform assert(tc_can_work_door(), 'door staff: admins can work the door too');
+
+  -- Door staff: door yes, admin no.
+  perform set_config('request.jwt.claim.sub', door_id::text, true);
+  perform assert(tc_can_work_door(), 'door staff: can work the door');
+  perform assert(tc_is_admin() is false, 'door staff: is not an admin');
+  perform assert(jsonb_array_length(tc_door_guest_list()) >= 1, 'door staff: sees the guest list');
+  perform assert(jsonb_typeof(tc_door_lookup('01022223333')) = 'array', 'door staff: can look up');
+  perform assert(expect_error('select tc_admin_orders()') like '%not_authorized%',
+    'door staff: cannot read the admin order list');
+  perform assert(expect_error('select tc_admin_products()') like '%not_authorized%',
+    'door staff: cannot see or change tickets');
+  perform assert(expect_error('select tc_admin_door_staff()') like '%not_authorized%',
+    'door staff: cannot manage the door list');
+
+  -- Admitting works for door staff.
+  perform set_config('request.jwt.claim.sub', '', true);
+  o := tc_place_order('[{"slug":"launch-ticket","quantity":1}]'::jsonb,
+    '{"fullName":"Staff Admit","mobile":"01022225555"}'::jsonb, '{}'::jsonb,
+    'instapay', gen_random_uuid());
+  num := o ->> 'orderNumber';
+  perform set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform tc_admin_confirm_transfer(num, 'ref-staff');
+  perform set_config('request.jwt.claim.sub', door_id::text, true);
+  perform assert((tc_door_admit(num, 1) ->> 'admitted')::int = 1, 'door staff: can admit');
+
+  -- Removed: back to nothing.
+  perform set_config('request.jwt.claim.sub', admin_id::text, true);
+  list := tc_admin_remove_door_staff('Door.Person@example.com');
+  perform assert(jsonb_array_length(list) = 0, 'door staff: removed');
+  perform set_config('request.jwt.claim.sub', door_id::text, true);
+  perform assert(expect_error('select tc_door_guest_list()') like '%not_authorized%',
+    'door staff: refused once removed');
+  perform set_config('request.jwt.claim.sub', '', true);
+end;
+$$;
+
 \echo '== every check passed ================================================'

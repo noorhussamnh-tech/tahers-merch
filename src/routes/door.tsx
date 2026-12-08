@@ -9,17 +9,19 @@
  *   · AMBER  booked but not paid -- do not admit;
  *   · RED    not a ticket, cancelled, or everyone already in (with the time).
  *
- * Admin-only. The QR's signature is checked on the server; payment and
+ * Administrators and door staff (tc_door_staff) only. Door staff sign in
+ * here and can do nothing else in the admin. The QR's signature is checked on the server; payment and
  * admission are checked in the database on every scan, inside a row lock, so
  * two people scanning the same screenshot at two doors cannot both get in.
  */
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import jsQR from "jsqr";
 import { Camera, CameraOff, Download, Minus, Plus, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { doorAdmit, doorGuestList, doorLookup, isAdmin, type DoorCard } from "@/lib/admin/api";
+import { SignIn, SignOutButton } from "@/components/staff-sign-in";
+import { doorAdmit, doorGuestList, doorLookup, canWorkDoor, type DoorCard } from "@/lib/admin/api";
 import { verifyScannedTicket } from "@/lib/api/door";
 import { normalizeEgyptianMobile } from "@/lib/domain/egypt";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -33,36 +35,46 @@ export const Route = createFileRoute("/door")({
   component: DoorPage,
 });
 
-type Gate = "checking" | "unconfigured" | "signedOut" | "notAdmin" | "ready";
+type Gate = "checking" | "unconfigured" | "signedOut" | "notAllowed" | "ready";
 
 function DoorPage() {
   const [gate, setGate] = useState<Gate>("checking");
+  const [email, setEmail] = useState("");
 
-  useEffect(() => {
-    void (async () => {
-      const supabase = getSupabaseBrowserClient();
-      if (!supabase) return setGate("unconfigured");
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) return setGate("signedOut");
-      setGate((await isAdmin()) ? "ready" : "notAdmin");
-    })();
+  const check = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return setGate("unconfigured");
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return setGate("signedOut");
+    setEmail(data.session.user.email ?? "");
+    // The database decides: an administrator or someone on the door-staff list.
+    setGate((await canWorkDoor()) ? "ready" : "notAllowed");
   }, []);
 
+  useEffect(() => {
+    void check();
+  }, [check]);
+
   if (gate === "ready") return <DoorConsole />;
+  if (gate === "signedOut") {
+    return (
+      <SignIn
+        onSignedIn={check}
+        title="Door check-in"
+        note="For the door team. Your account is set up by an organiser; ask them if you cannot sign in."
+      />
+    );
+  }
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-6 px-5 text-center">
       <p className="font-sans text-sm text-foreground">
         {gate === "checking" && "Checking…"}
         {gate === "unconfigured" && "Supabase is not configured."}
-        {gate === "signedOut" && "Sign in to the admin first, then come back to this page."}
-        {gate === "notAdmin" && "This account is not an administrator."}
+        {gate === "notAllowed" &&
+          `${email} is signed in, but is not on the door team. Ask an organiser to add this email under Admin > Door staff.`}
       </p>
-      {(gate === "signedOut" || gate === "notAdmin") && (
-        <Button asChild>
-          <Link to="/admin">Go to admin</Link>
-        </Button>
-      )}
+      {gate === "notAllowed" && <SignOutButton />}
     </div>
   );
 }

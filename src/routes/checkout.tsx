@@ -232,11 +232,12 @@ function CheckoutPage() {
               />
             </Field>
 
-            <Field label="Email (optional)" name="email" error={errors["email"]}>
+            <Field label="Email (your ticket is sent here)" name="email" error={errors["email"]}>
               <input
                 id="email"
                 name="email"
                 type="email"
+                required
                 autoComplete="email"
                 value={form.email}
                 onChange={(e) => set("email")(e.target.value)}
