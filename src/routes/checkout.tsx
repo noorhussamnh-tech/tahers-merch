@@ -496,7 +496,7 @@ function PaymentOption({
 function EmptyCheckout() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-8 px-5 text-center">
-      <p className="font-display text-headline text-foreground">{CART_EMPTY.heading}</p>
+      <h1 className="font-display text-headline text-foreground">{CART_EMPTY.heading}</h1>
       <Link to="/" hash="tickets" className="control text-signal underline underline-offset-4">
         {CART_EMPTY.action}
       </Link>

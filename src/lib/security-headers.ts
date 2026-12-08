@@ -18,7 +18,14 @@
  * style attributes. It is NOT granted to scripts.
  */
 function buildCsp(supabaseOrigin: string | null): string {
-  const connect = ["'self'", supabaseOrigin, supabaseOrigin?.replace(/^https:/, "wss:")]
+  // fonts.googleapis.com: the router preloads the font stylesheet with a
+  // fetch, which is a connection, not a style load.
+  const connect = [
+    "'self'",
+    supabaseOrigin,
+    supabaseOrigin?.replace(/^https:/, "wss:"),
+    "https://fonts.googleapis.com",
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -58,10 +65,11 @@ export function securityHeaders(): Record<string, string> {
     "x-content-type-options": "nosniff",
     "x-frame-options": "DENY",
     "referrer-policy": "strict-origin-when-cross-origin",
-    // None of these are used; denying them shrinks the attack surface. Note
-    // `payment=()` is safe: the Payment Request API is not used, because the
-    // customer pays on Paymob's page rather than on ours.
-    "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    // The camera is allowed for our own pages only: the /door check-in
+    // scanner reads ticket QR codes with it. Everything else is unused and
+    // denied. `payment=()` holds as long as the customer pays on the
+    // gateway's own page rather than through the Payment Request API.
+    "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
     "strict-transport-security": "max-age=31536000; includeSubDomains",
     // Order pages carry a customer's own details; keep documents out of
     // shared caches. Static assets are exempt below.

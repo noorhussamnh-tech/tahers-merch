@@ -15,6 +15,7 @@
  * English, matching the FAQ. The customers read Arabic and a translation
  * would serve them better -- noted in docs/MISSING-INFORMATION.md.
  */
+import { SITE_ORIGIN } from "@/lib/seo/structured-data";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { pageTitle } from "@/lib/catalog/copy";
@@ -22,6 +23,7 @@ import { SiteFooter } from "@/components/home-sections";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
+    links: [{ rel: "canonical", href: `${SITE_ORIGIN}/privacy` }],
     meta: [
       { title: pageTitle("Privacy and terms") },
       {
@@ -47,7 +49,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function PrivacyPage() {
   return (
     <>
-      <main id="main" className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-24">
+      <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-24">
         <h1 className="font-display text-4xl text-foreground sm:text-5xl">Privacy and terms</h1>
         <p className="mt-4 font-sans text-sm text-muted">
           Plain language, and accurate to how the shop actually works.
@@ -183,7 +185,7 @@ function PrivacyPage() {
         <p className="mt-16 font-mono text-xs text-muted">
           This page describes how the site works today. If that changes, this page changes with it.
         </p>
-      </main>
+      </div>
 
       <SiteFooter />
     </>

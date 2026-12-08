@@ -1555,14 +1555,21 @@
     font-weight: 400;
   }
 
-/*
+  /*
  * The portrait is only 1370px wide. Stretched across a full-width hero it is
  * shown at twice its real size and goes soft, so on desktop it sits on the
  * right half only, close to its native size, and fades into the black on its
  * left edge. Swap in a larger original and this can be removed.
  */
-@media (min-width:861px){
-  .hero-bg{inset:-8% 0 -4% auto;width:min(54%,860px)}
-  .hero-bg img{object-position:50% 28%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
-}
+  @media (min-width: 861px) {
+    .hero-bg {
+      inset: -8% 0 -4% auto;
+      width: min(54%, 860px);
+    }
+    .hero-bg img {
+      object-position: 50% 28%;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 38%);
+    }
+  }
 }

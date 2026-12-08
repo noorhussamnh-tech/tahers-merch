@@ -9,7 +9,13 @@
  * and each Arabic block declares `dir="rtl"` for itself. Setting the document
  * to RTL would flip the form layouts and the English controls with it.
  */
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Link,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+} from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
@@ -70,7 +76,36 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   loader: () => loadCatalog(),
 
   component: RootDocument,
+  notFoundComponent: NotFound,
 });
+
+/** Any address that is not a page: say so, and offer the way back. */
+function NotFound() {
+  return (
+    <section className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-6 px-5 py-20 text-center">
+      <p className="eyebrow">404</p>
+      <h1 className="font-display text-headline">This page does not exist.</h1>
+      <p dir="rtl" className="font-arabic text-base text-muted">
+        الصفحة دي مش موجودة.
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link
+          to="/"
+          hash="tickets"
+          className="cta inline-flex h-12 items-center bg-poster px-6 text-white transition-colors hover:bg-foreground"
+        >
+          GET TICKETS
+        </Link>
+        <Link
+          to="/"
+          className="cta inline-flex h-12 items-center border border-foreground px-6 transition-colors hover:bg-foreground hover:text-background"
+        >
+          BACK TO THE EVENT
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 function RootDocument() {
   return (

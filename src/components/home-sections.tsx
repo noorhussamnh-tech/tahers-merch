@@ -34,9 +34,9 @@ export function Ticker() {
   return (
     <div
       className="ticker overflow-hidden border-b border-foreground bg-poster py-2.5 text-poster-foreground"
-      aria-label={EVENT.ticker.join("، ")}
+      aria-hidden
     >
-      <div className="ticker-track" dir="ltr" aria-hidden>
+      <div className="ticker-track" dir="ltr">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex shrink-0">
             {items.map((item, index) => (
@@ -629,7 +629,7 @@ export function SiteFooter() {
     >
       <div className="mx-auto grid max-w-page gap-12 md:grid-cols-[1.2fr_1fr_1fr]">
         <div className="flex flex-col items-start gap-5">
-          <Link to="/about" aria-label="About Taher">
+          <Link to="/about">
             <Wordmark tone="paper" />
           </Link>
           <p dir="rtl" className="font-headline text-xl text-red-lit">
@@ -639,14 +639,14 @@ export function SiteFooter() {
 
         <div>
           <p className="label text-background">Follow</p>
-          <ul className="mt-4 flex flex-col gap-2 font-mono text-xs text-background/60">
+          <ul className="mt-3 flex flex-col font-mono text-xs text-background/70">
             {SOCIALS.map((social) => (
               <li key={social.href}>
                 <a
                   href={social.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="transition-colors hover:text-background"
+                  className="inline-block py-1.5 transition-colors hover:text-background"
                 >
                   {social.label} — {social.handle}
                 </a>
@@ -670,7 +670,7 @@ export function SiteFooter() {
                   <Link
                     to={item.to}
                     {...(item.hash ? { hash: item.hash } : {})}
-                    className="label text-background/60 transition-colors hover:text-background"
+                    className="label inline-block py-1.5 text-background/70 transition-colors hover:text-background"
                   >
                     {item.label}
                   </Link>
@@ -678,7 +678,7 @@ export function SiteFooter() {
               ))}
             </ul>
           </nav>
-          <p className="label-sm mt-4 text-background/45 md:text-end">
+          <p className="label-sm mt-4 text-background/65 md:text-end">
             © {new Date().getFullYear()} {BRAND.name}
           </p>
         </div>

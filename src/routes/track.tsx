@@ -14,6 +14,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FULFILMENT_FLOW, type FulfilmentStatus, type TrackedOrder } from "@/lib/domain/types";
+import { SITE_ORIGIN } from "@/lib/seo/structured-data";
 import { SiteFooter } from "@/components/home-sections";
 import { UI, pageTitle } from "@/lib/catalog/copy";
 import { formatEGP } from "@/lib/domain/money";
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/track")({
   head: () => ({
+    links: [{ rel: "canonical", href: `${SITE_ORIGIN}/track` }],
     meta: [
       { title: pageTitle("Find my booking") },
       { name: "description", content: "تتبّع طلبك برقم الطلب ورقم الموبايل." },

@@ -32,7 +32,9 @@ export function Wordmark({
       <span
         className={cn(
           "whitespace-nowrap font-sans leading-none tracking-[-0.02em]",
-          size === "lg" ? "text-4xl sm:text-5xl" : "text-[1.15rem] sm:text-[1.3rem]",
+          size === "lg"
+            ? "text-4xl sm:text-5xl"
+            : "text-[1.02rem] min-[400px]:text-[1.15rem] sm:text-[1.3rem]",
           tone === "paper" ? "text-white" : "text-foreground",
         )}
       >

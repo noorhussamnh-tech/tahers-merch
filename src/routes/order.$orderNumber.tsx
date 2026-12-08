@@ -290,7 +290,9 @@ function PaymentGuidance({
 function UnknownOrder() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-8 px-5 text-center">
-      <p className="font-display text-headline text-foreground">We could not find that booking.</p>
+      <h1 className="font-display text-headline text-foreground">
+        We could not find that booking.
+      </h1>
       <p className="font-sans text-sm text-muted">
         Check the booking code, or look it up with your mobile number.
       </p>
