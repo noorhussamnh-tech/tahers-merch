@@ -174,14 +174,15 @@ export function Countdown({ className }: { className?: string }) {
       <p className="label-sm text-background/50" dir="ltr">
         Starts in
       </p>
-      <div className="mt-3 flex gap-2 sm:gap-3" role="timer" aria-live="off">
+      {/* Days first, reading left to right, even inside the Arabic hero. */}
+      <div dir="ltr" className="mt-3 flex justify-end gap-2 sm:gap-3" role="timer" aria-live="off">
         {labels.map((label, index) => (
           <div
             key={label}
             className="flex w-[4.4rem] flex-col items-center border border-background/20 bg-background/[0.04] py-3 sm:w-24"
           >
             <span
-              className="font-display font-medium text-4xl tabular-nums leading-none sm:text-5xl"
+              className="font-display font-medium text-4xl lining-nums tabular-nums leading-none sm:text-5xl"
               dir="ltr"
             >
               {parts === null ? "--" : String(parts[index]).padStart(2, "0")}
