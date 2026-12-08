@@ -57,9 +57,9 @@ export function SiteHeader() {
           <Link
             to="/"
             hash="tickets"
-            className="control flex h-11 shrink-0 items-center gap-2 bg-poster px-4 text-poster-foreground transition-colors hover:bg-foreground"
+            className="cta flex h-11 shrink-0 items-center gap-2 rounded-sm bg-poster px-4 text-poster-foreground transition-colors hover:bg-foreground sm:px-5"
           >
-            <Ticket className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+            <Ticket className="h-4 w-4" strokeWidth={2.25} aria-hidden />
             {UI.getTickets}
           </Link>
         </div>

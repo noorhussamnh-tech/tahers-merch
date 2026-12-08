@@ -40,7 +40,8 @@ const button = cva(
         // The one loud button, for the action we most want taken.
         signal: "bg-signal text-signal-foreground hover:bg-foreground",
         // The poster's red, for the ticket call to action.
-        poster: "bg-poster text-poster-foreground hover:bg-foreground",
+        poster:
+          "font-sans text-sm font-extrabold tracking-[0.08em] bg-poster text-poster-foreground shadow-[0_6px_0_-2px_oklch(0.18_0.01_65)] hover:bg-foreground active:translate-y-0.5 active:shadow-none",
       },
       size: {
         sm: "h-9 px-4",

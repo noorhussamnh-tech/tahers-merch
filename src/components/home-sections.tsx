@@ -10,11 +10,11 @@
  * RTL is applied per block, so English controls keep their direction while
  * the editorial copy reads right to left around them.
  */
-import { ArrowRight, Minus, Plus } from "lucide-react";
+import { ArrowRight, MapPin, Minus, Plus } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { BRAND, EVENT, FAQ, TBA, UI } from "@/lib/catalog/copy";
+import { BRAND, EVENT, FAQ, UI } from "@/lib/catalog/copy";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/product-image";
 import { formatEGP } from "@/lib/domain/money";
@@ -95,11 +95,7 @@ export function Hero({ product }: { product: Product | undefined }) {
               <span>{EVENT.lineup[1]}</span>
             </p>
 
-            <dl className="mt-8 grid max-w-md grid-cols-3 border-y border-foreground">
-              <Fact label="اليوم" value={EVENT.dateLine} />
-              <Fact label="المكان" value={EVENT.venue ?? TBA} />
-              <Fact label="الأبواب" value={EVENT.doors ?? TBA} />
-            </dl>
+            <EventFacts className="mt-8 max-w-md border-y border-foreground" />
 
             <div dir="ltr" className="mt-9 flex flex-wrap items-center justify-end gap-5">
               {product && product.price > 0 && (
@@ -134,19 +130,42 @@ export function Hero({ product }: { product: Product | undefined }) {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+/**
+ * Day, time and place, in that order. The venue opens Google Maps -- the app,
+ * on a phone -- because "where is it" is the question people actually have.
+ */
+export function EventFacts({ className }: { className?: string }) {
   return (
-    <div className="border-l border-foreground/20 px-3 py-3 first:pr-0 last:border-l-0">
-      <dt className="font-arabic text-xs text-muted">{label}</dt>
-      <dd className="mt-1 font-arabic text-sm font-semibold leading-snug">{value}</dd>
-    </div>
+    <dl dir="rtl" className={cn("grid grid-cols-[auto_auto_1fr] text-right", className)}>
+      <div className="border-l border-foreground/20 py-3 pl-4">
+        <dt className="font-arabic text-xs text-muted">اليوم</dt>
+        <dd className="mt-1 font-arabic text-sm font-semibold leading-snug">{EVENT.dateLine}</dd>
+      </div>
+      <div className="border-l border-foreground/20 px-4 py-3">
+        <dt className="font-arabic text-xs text-muted">الساعة</dt>
+        <dd className="mt-1 font-arabic text-sm font-semibold leading-snug">{EVENT.timeLine}</dd>
+      </div>
+      <div className="py-3 pr-4">
+        <dt className="font-arabic text-xs text-muted">المكان</dt>
+        <dd className="mt-1">
+          <a
+            href={EVENT.venueUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 font-sans text-sm font-bold leading-snug text-poster underline decoration-poster/40 underline-offset-4 transition-colors hover:decoration-poster"
+          >
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span dir="ltr">{EVENT.venue}</span>
+          </a>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
 /**
- * The night: who is on, and the line on the tape. Deliberately short. The
- * poster already says it; this section exists so the page is not only a
- * picture of text.
+ * The night: what happens, in order -- the comedy, then the meet-and-greet
+ * and the signing -- and the line on the tape.
  */
 export function NightSection() {
   return (
@@ -156,23 +175,43 @@ export function NightSection() {
           <p className="label-sm text-background/60" dir="ltr">
             The night
           </p>
-          <h2 className="headline-ar mt-4 text-5xl sm:text-6xl">{EVENT.kicker}</h2>
+          <h2 className="headline-ar mt-4 text-5xl sm:text-6xl">
+            حفل إطلاق رواية
+            <span className="block text-poster-foreground/90">الحرب العالمية الثانية</span>
+          </h2>
           <p className="mt-6 max-w-lg font-arabic text-lg leading-9 text-background/80">
-            {EVENT.occasion}، مع {EVENT.lineup[0]} و{EVENT.lineup[1]}.
+            ليلة كوميدية مع {EVENT.lineup[0]} و{EVENT.lineup[1]}، وبعدها لقاء مع الكاتب وتوقيع
+            الرواية.
+          </p>
+          <p className="mt-6 font-arabic text-base text-background/70">
+            {EVENT.dateLine} · {EVENT.timeLine} ·{" "}
+            <a
+              href={EVENT.venueUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-sans font-bold text-background underline decoration-background/40 underline-offset-4 hover:decoration-background"
+            >
+              <span dir="ltr">{EVENT.venue}</span>
+            </a>
           </p>
         </div>
 
         <div className="flex flex-col justify-center gap-10" dir="rtl">
-          <ul className="flex flex-col divide-y divide-background/15 border-y border-background/15">
-            {EVENT.lineup.map((name, index) => (
-              <li key={name} className="flex items-baseline justify-between gap-6 py-5">
-                <span className="headline-ar text-3xl sm:text-4xl">{name}</span>
+          <ol className="flex flex-col divide-y divide-background/15 border-y border-background/15">
+            {EVENT.programme.map((item, index) => (
+              <li key={item.title} className="flex items-baseline gap-5 py-5">
                 <span className="font-mono text-xs text-background/50" dir="ltr">
                   0{index + 1}
                 </span>
+                <span>
+                  <span className="headline-ar block text-3xl sm:text-4xl">{item.title}</span>
+                  <span className="mt-1 block font-arabic text-sm text-background/70">
+                    {item.detail}
+                  </span>
+                </span>
               </li>
             ))}
-          </ul>
+          </ol>
 
           {/* The line on the tape across Taher's mouth, as on the poster. */}
           <p className="self-start">
@@ -212,11 +251,7 @@ export function TicketSection({ product }: { product: Product | undefined }) {
             {content.detail && (
               <p className="mt-3 font-arabic text-sm leading-7">{content.detail}</p>
             )}
-            <dl className="mt-7 grid grid-cols-3 border-t border-border pt-5">
-              <Fact label="اليوم" value={EVENT.dateLine} />
-              <Fact label="المكان" value={EVENT.venue ?? TBA} />
-              <Fact label="الأبواب" value={EVENT.doors ?? TBA} />
-            </dl>
+            <EventFacts className="mt-7 border-t border-border pt-2" />
           </div>
 
           <div className="perforation hidden md:block" aria-hidden />

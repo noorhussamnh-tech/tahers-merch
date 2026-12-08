@@ -59,7 +59,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // The four families the design uses, only the weights actually used.
         // `display=swap` so the Arabic renders in a fallback rather than not
         // at all while the serif loads.
-        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700;800&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap",
       },
     ],
   }),

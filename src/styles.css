@@ -218,6 +218,18 @@
     text-wrap: balance;
   }
 
+  /*
+   * The ticket call to action. Heavy sans rather than the thin mono of the
+   * other controls, so the one thing to press is the loudest thing to read.
+   */
+  .cta {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   /* Navigation and buttons: mono, English, letterspaced. */
   .control {
     font-family: var(--font-mono);

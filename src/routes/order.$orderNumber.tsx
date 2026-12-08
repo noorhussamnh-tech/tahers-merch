@@ -22,9 +22,9 @@ import { formatEGP } from "@/lib/domain/money";
 import { getOrderStatus, type OrderStatus } from "@/lib/api/order";
 import { loadInstapayAccount, type InstapayAccount } from "@/lib/api/catalog";
 import { recallOrder } from "@/lib/cart/confirmation";
-import { SiteFooter } from "@/components/home-sections";
+import { EventFacts, SiteFooter } from "@/components/home-sections";
 import { TicketQr } from "@/components/ticket-qr";
-import { EVENT, TBA, UI } from "@/lib/catalog/copy";
+import { EVENT, UI } from "@/lib/catalog/copy";
 import { cn } from "@/lib/utils";
 import type { PaymentStatus, PlacedOrder } from "@/lib/domain/types";
 
@@ -73,11 +73,7 @@ function OrderPage() {
             <p className="headline-ar mt-1 text-4xl">{EVENT.title}</p>
             <p className="mt-2 font-arabic text-sm text-muted">{EVENT.occasion}</p>
 
-            <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-border pt-4 font-arabic text-sm">
-              <TicketFact label="اليوم" value={EVENT.dateLine} />
-              <TicketFact label="المكان" value={EVENT.venue ?? TBA} />
-              <TicketFact label="الأبواب" value={EVENT.doors ?? TBA} />
-            </dl>
+            <EventFacts className="mt-6 border-t border-border pt-1" />
 
             {remembered && (
               <p className="mt-5 font-arabic text-base">
@@ -157,15 +153,6 @@ function OrderPage() {
 function seats(lines: readonly { quantity: number }[]): string {
   const count = lines.reduce((total, line) => total + line.quantity, 0);
   return count === 1 ? "1 person" : `${count} people`;
-}
-
-function TicketFact({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-0.5 font-semibold leading-snug">{value}</dd>
-    </div>
-  );
 }
 
 function SummaryRow({ label, value }: { label: string; value: string }) {

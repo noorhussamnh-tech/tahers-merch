@@ -34,9 +34,10 @@ export const UI = {
 } as const;
 
 /**
- * The event. Every Arabic line here is taken from the poster; nothing is
- * invented. Venue and doors time are not known yet -- when they are, set them
- * here and they appear on the page, the ticket card and the confirmation.
+ * The event. The Arabic lines come from the poster and from the organisers
+ * (time, venue, and the meet-and-greet and signing). Change a fact here and
+ * it changes on the page, the ticket card, the confirmation and the
+ * structured data together.
  *
  * The year is 2026: 26 December 2026 is a Saturday.
  */
@@ -46,11 +47,19 @@ export const EVENT = {
   occasion: "حفل إطلاق رواية «الحرب العالمية الثانية»",
   lineup: ["علاء يس", "طاهر المعتز بالله"] as const,
   dateLine: "السبت ٢٦ ديسمبر",
-  /** ISO date for structured data and the countdown. Local Cairo time. */
-  startDate: "2026-12-26",
-  /** Null until confirmed. The page says "يُعلن قريبًا" in their place. */
-  venue: null as string | null,
-  doors: null as string | null,
+  /** ISO start, Cairo time (UTC+2), for structured data. */
+  startDate: "2026-12-26T18:00:00+02:00",
+  timeLine: "٦ مساءً",
+  venue: "Kamelizer - District 5",
+  /** Opens the venue in Google Maps (the app on a phone). */
+  venueUrl:
+    "https://www.google.com/maps/search/?api=1&query=Kamelizer%2C%20District%205%2C%20New%20Cairo",
+  /** What happens on the night, in order. Shown in "The night". */
+  programme: [
+    { title: "ليلة كوميدية", detail: "علاء يس × طاهر المعتز بالله" },
+    { title: "لقاء مع الكاتب", detail: "Meet & Greet مع طاهر المعتز بالله" },
+    { title: "توقيع الرواية", detail: "توقيع رواية «الحرب العالمية الثانية»" },
+  ] as const,
   /** The line on the tape across Taher's mouth, on the poster. */
   tape: "مش كاتبه لأمي!",
   ticker: [
@@ -58,11 +67,11 @@ export const EVENT = {
     "ليلة كوميدية",
     "علاء يس × طاهر المعتز بالله",
     "حفل إطلاق رواية «الحرب العالمية الثانية»",
+    "لقاء مع الكاتب وتوقيع الرواية",
+    "Kamelizer - District 5 · ٦ مساءً",
     "الأماكن محدودة",
   ] as const,
 } as const;
-
-export const TBA = "يُعلن قريبًا";
 
 /**
  * FAQ. English, so the section reads left to right.
@@ -76,19 +85,19 @@ export const FAQ = [
     id: "door",
     question: "WHAT DO I SHOW AT THE DOOR?",
     answer:
-      "Your booking code (it starts with TC-) and the mobile number you booked with. One booking covers everyone on it, up to six people.",
+      "Your QR ticket, which appears as soon as you pay. Screenshot it, or find it again any time under Find my booking. One booking covers everyone on it, up to six people. If your phone is dead, give us the mobile number you booked with.",
   },
   {
     id: "where",
     question: "WHERE AND WHEN?",
     answer:
-      "Saturday 26 December. The venue and doors time will be announced here and on Taher's Instagram, @taherelmoataz.",
+      "Saturday 26 December at 6 PM, at Kamelizer, District 5. Tap the venue on this page to open it in Google Maps.",
   },
   {
     id: "pay",
     question: "HOW DO I PAY?",
     answer:
-      "By card, on our payment provider's secure page. Your booking is confirmed, and your QR ticket appears, the moment the payment goes through.",
+      "Online only, with any debit or credit card. Choose your tickets, enter your name and mobile number, and you are taken to a secure payment page. The moment the payment goes through, your booking is confirmed and your QR ticket appears on screen. Screenshot it. There is no payment at the door.",
   },
   {
     id: "refund",

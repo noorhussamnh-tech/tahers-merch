@@ -1,7 +1,5 @@
 /**
- * Structured data: one Event, built only from what is known. No location is
- * emitted until the venue is confirmed -- marking up a place that does not
- * exist yet helps nobody.
+ * Structured data: one Event, built only from what the organisers confirmed.
  */
 import { EVENT } from "@/lib/catalog/copy";
 import { piastresToPounds } from "@/lib/domain/money";
@@ -21,7 +19,11 @@ export function eventJsonLd(ticket: Product | undefined) {
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     image: [`${SITE_ORIGIN}/images/products/launch-ticket/main.jpg`],
     performer: EVENT.lineup.map((name) => ({ "@type": "Person", name })),
-    ...(EVENT.venue ? { location: { "@type": "Place", name: EVENT.venue } } : {}),
+    location: {
+      "@type": "Place",
+      name: EVENT.venue,
+      address: { "@type": "PostalAddress", addressLocality: "New Cairo", addressCountry: "EG" },
+    },
     ...(ticket && ticket.price > 0
       ? {
           offers: {
