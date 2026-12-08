@@ -25,7 +25,7 @@
     --f-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
     --f-body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
     --f-mono: "Poppins", "Helvetica Neue", Arial, sans-serif;
-    --f-ar-display: "Amiri", "Traditional Arabic", "Times New Roman", serif;
+    --f-ar-display: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
     --f-ar: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
 
     --step--1: clamp(0.78rem, 0.75rem + 0.12vw, 0.84rem);
@@ -1406,137 +1406,141 @@
     }
   }
 
-  /* ===== TRIAL: Heartbeat deck fonts (Cormorant Garamond + Poppins). Delete this block to change back. ===== */
+  /* ===== Site-wide type: Poppins (the wordmark's face) for Latin, IBM Plex Sans Arabic for Arabic. ===== */
   & {
-    --f-display: "Cormorant Garamond", "Garamond", "Baskerville", Georgia, serif;
-    --f-bond: "Cormorant Garamond", "Garamond", "Baskerville", Georgia, serif;
+    --f-display: "Poppins", "Helvetica Neue", Arial, sans-serif;
+    --f-bond: "Poppins", "Helvetica Neue", Arial, sans-serif;
     --f-body: "Poppins", "Helvetica Neue", Arial, sans-serif;
+    --f-ar-display: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
   }
   & {
     font-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
     line-height: 1.7;
   }
-  .hero h1 {
-    font-weight: 500;
-    font-size: clamp(3.4rem, 2rem + 6.4vw, 8.2rem);
-    line-height: 0.9;
+  /* Emphasis is a weight change, not a slant: bold name, light surname, as in the logo. */
+  em,
+  i {
+    font-style: normal !important;
   }
-  .hero h1 em {
-    font-weight: 400;
+  h1 em,
+  h2 em,
+  h3 em,
+  .quote em,
+  .lede em {
+    font-weight: 300;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 1.8rem + 5.6vw, 7.2rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
   }
   .lede {
-    font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.95rem);
-    line-height: 1.32;
+    font-weight: 300;
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
   }
   .sec-head h2,
   #profile ~ section h2 {
     font-family: var(--f-display);
     text-transform: none;
-    letter-spacing: -0.005em;
-    font-weight: 500;
-    line-height: 1.02;
-    font-size: clamp(2.3rem, 1.4rem + 3.2vw, 4.3rem);
-  }
-  #profile ~ section h2 em,
-  .sec-head h2 em {
-    font-style: italic;
-    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-size: clamp(2.1rem, 1.3rem + 2.9vw, 3.9rem);
   }
   #profile ~ section h3 {
     font-family: var(--f-display);
     text-transform: none;
-    letter-spacing: 0;
-    font-weight: 600;
-    line-height: 1.1;
-  }
-  #profile ~ section h3 em {
-    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
   .dh-grid h3,
   .beyond-grid h3 {
-    font-size: clamp(1.6rem, 1.25rem + 1.1vw, 2.2rem);
+    font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.9rem);
   }
   .book h3 {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
   }
   .book.lead h3 {
-    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem);
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
   }
   #profile .quote {
     font-family: var(--f-display);
-    font-weight: 400;
-    font-size: clamp(1.8rem, 1.3rem + 1.7vw, 2.7rem);
-    line-height: 1.18;
-    letter-spacing: 0;
+    font-weight: 300;
+    font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.3rem);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
   }
   #profile .quote em {
-    font-style: italic;
-    font-weight: 500;
+    font-weight: 600;
   }
   .daheeh .num {
     font-family: var(--f-display);
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    line-height: 0.8;
-  }
-  h1,
-  h2,
-  h3,
-  .num,
-  .ledger b,
-  .dot span,
-  .fig b,
-  .quote,
-  .lede {
-    font-variant-numeric: lining-nums;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.85;
   }
   .txt h3 {
-    font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.6rem);
+    font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.2rem);
+  }
+  .dot span,
+  .ledger b,
+  .num,
+  .fig b {
+    font-family: var(--f-display);
     font-weight: 600;
+    letter-spacing: -0.03em;
   }
   .dot span {
-    font-weight: 600;
-    font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem);
+    font-size: clamp(1.25rem, 1rem + 0.8vw, 1.7rem);
   }
   .ledger b {
-    font-size: clamp(2rem, 1.4rem + 1.8vw, 2.8rem);
+    font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.5rem);
   }
   .dh-grid .fig b {
-    font-size: 2.3rem;
-    letter-spacing: 0;
+    font-size: 2rem;
   }
   .socials b {
     font-family: var(--f-display);
     text-transform: none;
-    letter-spacing: 0;
-    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    font-size: 1.35rem;
     font-weight: 600;
   }
   .mail .addr {
     font-family: var(--f-display);
-    letter-spacing: 0;
-    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-weight: 400;
   }
   .contact h2 {
-    font-size: clamp(2.6rem, 1.4rem + 5vw, 6rem);
-    line-height: 0.98;
-  }
-  .contact h2 em {
-    font-style: italic;
+    font-size: clamp(2.3rem, 1.3rem + 4.4vw, 5.2rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
   }
   .mark b {
-    font-size: 1.4rem;
-    font-style: normal;
+    font-size: 1.2rem;
     font-weight: 600;
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
     white-space: nowrap;
+  }
+  .txt h3,
+  .book h3,
+  .hero h1 em {
+    font-style: normal;
+  }
+  .ar,
+  .ar-title,
+  .arname {
+    font-family: var(--f-ar-display);
+    font-weight: 700;
+    font-style: normal;
   }
   @media (max-width: 640px) {
     .dot span {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
     }
   }
-  /* ===== end trial ===== */
+  /* ===== end type ===== */
 
   @media (prefers-reduced-motion: reduce) {
     * {
@@ -1544,7 +1548,7 @@
     }
   }
 
-  /* Heartbeat deck: labels in Poppins, headings in a lighter Cormorant. */
+  /* Labels in Poppins with wide tracking; headings at 600. */
   .mono {
     font-weight: 500;
     letter-spacing: 0.16em;
@@ -1552,7 +1556,7 @@
   h1,
   h2,
   h3 {
-    font-weight: 400;
+    font-weight: 600;
   }
 
   /*

@@ -3,7 +3,7 @@
 @import "./styles/about-tem.css";
 
 /*
- * Design system: Heartbeat palette, Cormorant Garamond and Poppins.
+ * Design system: Heartbeat palette; Poppins for Latin, IBM Plex Sans Arabic for Arabic.
  *
  * The palette, the faces and the radius are taken from the supplied Lovable
  * design: a warm paper ground, near-black ink, a deep red "signal" used
@@ -23,9 +23,9 @@
   /*
    * The Heartbeat Productions palette (from the Heartbeat investor deck):
    * near-black with a crimson glow, warm paper for light sections, one deep
-   * crimson for accents on paper and a coral red for accents on black. Fonts
-   * are the deck's too: Cormorant Garamond and Poppins, nothing else (Amiri
-   * stands in for Arabic, which the deck does not set).
+   * crimson for accents on paper and a coral red for accents on black. One
+   * type family, the wordmark's: Poppins (bold headings, light emphasis), with
+   * IBM Plex Sans Arabic as its Arabic partner.
    */
   --color-background: #f2eae4;
   --color-foreground: #0c0606;
@@ -55,7 +55,7 @@
 
   /* --- Faces: the personal site's -------------------------------------- */
   /* Headings and the name. */
-  --font-display: "Cormorant Garamond", Garamond, Baskerville, Georgia, serif;
+  --font-display: "Poppins", "Helvetica Neue", Arial, sans-serif;
   --font-logo: var(--font-display);
   /* Running text, forms and buttons. */
   --font-sans: "Poppins", "Helvetica Neue", Arial, sans-serif;
@@ -64,7 +64,7 @@
   /* Arabic body. */
   --font-arabic: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
   /* Arabic display: the name and the headlines. */
-  --font-headline: "Amiri", "Traditional Arabic", "Times New Roman", serif;
+  --font-headline: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
 
   /* Wider than a typical editorial measure; the design runs close to the edge. */
   --spacing-page: 1500px;
@@ -249,10 +249,22 @@
  * display face for headlines -- the same vocabulary as the printed poster.
  */
 @layer components {
+  .font-display em,
+  h1 em,
+  h2 em,
+  h3 em {
+    font-style: normal;
+    font-weight: 300;
+  }
+
+  .font-headline {
+    font-weight: 700;
+  }
+
   .headline-ar {
     font-family: var(--font-headline);
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.3;
     text-wrap: balance;
   }
 
@@ -320,11 +332,11 @@
   }
 }
 
-/* English headings: Cormorant at 500, as on the personal site. */
+/* English headings: Poppins 600, the wordmark's face. Emphasis inside is light, not italic. */
 @utility font-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.005em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
