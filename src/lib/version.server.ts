@@ -86,6 +86,29 @@ export function versionInfo(): VersionInfo {
   };
 }
 
+/**
+ * Adds the payment methods Maestr reports as enabled (ids only, e.g.
+ * ["cards_mpgs","instapay"]), or the reason they could not be read. Public on
+ * purpose: it says what a buyer can already see on the payment page.
+ */
+export async function versionResponseWithPayments(): Promise<Response> {
+  const info: Record<string, unknown> = { ...versionInfo() };
+  if (envOr("MAESTR_API_KEY", "")) {
+    try {
+      const { enabledMethods } = await import("./maestr/client.server");
+      info["paymentMethods"] = await enabledMethods();
+    } catch (error) {
+      info["paymentMethods"] = `unavailable: ${error instanceof Error ? error.message : "error"}`;
+    }
+  }
+  return new Response(JSON.stringify(info, null, 2) + "\n", {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store, max-age=0",
+    },
+  });
+}
+
 export function versionResponse(): Response {
   return new Response(JSON.stringify(versionInfo(), null, 2) + "\n", {
     headers: {

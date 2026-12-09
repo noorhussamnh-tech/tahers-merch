@@ -79,6 +79,32 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 }
 
+/** The methods this site offers, in order, when Maestr has them enabled. */
+export const WANTED_METHODS = ["cards_mpgs", "instapay"] as const;
+
+let methodsCache: { at: number; ids: string[] } | null = null;
+
+/**
+ * Which of WANTED_METHODS are switched on for this merchant (and this key:
+ * test and live are configured separately). Asked of Maestr, cached for five
+ * minutes, so a method Maestr has not enabled is never requested -- an
+ * unavailable method in the request would fail the whole checkout.
+ */
+export async function enabledMethods(): Promise<string[]> {
+  if (methodsCache && Date.now() - methodsCache.at < 5 * 60_000) return methodsCache.ids;
+  const catalog = await call<{
+    items?: { id: string; enabled_for_merchant?: boolean; status?: string }[];
+  }>("/payment-methods");
+  const on = new Set(
+    (catalog.items ?? [])
+      .filter((m) => m.enabled_for_merchant === true && (m.status ?? "available") === "available")
+      .map((m) => m.id),
+  );
+  const ids = WANTED_METHODS.filter((id) => on.has(id));
+  methodsCache = { at: Date.now(), ids };
+  return ids;
+}
+
 export interface CreateIntentRequest {
   readonly amountPiastres: number;
   readonly orderNumber: string;
@@ -88,12 +114,18 @@ export interface CreateIntentRequest {
 }
 
 /**
- * Creates (or, for the same order, reuses) a card payment.
+ * Creates (or, for the same order, reuses) a payment: card and/or InstaPay,
+ * whichever Maestr has enabled.
  *
  * merchant_order_id and the Idempotency-Key are both the booking code, so a
  * retried request returns the same payment instead of a second one.
  */
-export function createPaymentIntent(request: CreateIntentRequest): Promise<MaestrIntent> {
+export async function createPaymentIntent(request: CreateIntentRequest): Promise<MaestrIntent> {
+  const methods = await enabledMethods();
+  if (methods.length === 0) {
+    console.error("[maestr] neither card nor InstaPay is enabled for this merchant/key");
+    throw new MaestrError("No payment method is enabled on Maestr.", 409);
+  }
   return call<MaestrIntent>("/payment-intents", {
     method: "POST",
     headers: { "Idempotency-Key": `booking-${request.orderNumber}` },
@@ -107,7 +139,7 @@ export function createPaymentIntent(request: CreateIntentRequest): Promise<Maest
         ...(request.customer.email ? { email: request.customer.email } : {}),
       },
       description: request.description,
-      payment_methods: ["cards_mpgs"],
+      payment_methods: methods,
       success_url: request.returnUrl,
       cancel_url: request.returnUrl,
       redirect_delay: 3,

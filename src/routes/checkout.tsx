@@ -264,7 +264,7 @@ function CheckoutPage() {
               value="paymob"
               current={paymentMethod}
               onSelect={setPaymentMethod}
-              title="Pay by card"
+              title="Pay online: card or InstaPay"
               note="Handled by our payment provider on its own secure page. Your card details never reach this site."
             />
           </Fieldset>

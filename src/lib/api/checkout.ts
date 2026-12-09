@@ -244,7 +244,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       console.error("[taher-caps] could not start payment for", order.orderNumber, cause);
       throw new ApiError(
         "payment_start_failed",
-        `Your order ${order.orderNumber} was saved, but the payment could not be started. Please try paying again from the order page.`,
+        `Your booking ${order.orderNumber} was saved, but the payment page could not be opened. Nothing was charged. Please try again in a few minutes.`,
       );
     }
   });

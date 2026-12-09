@@ -12,7 +12,7 @@
  */
 import { handlePaymobWebhook } from "./lib/paymob/webhook.server";
 import { handleMaestrWebhook } from "./lib/maestr/webhook.server";
-import { versionResponse } from "./lib/version.server";
+import { versionResponseWithPayments } from "./lib/version.server";
 import { renderErrorPage } from "./lib/error-page";
 import { withSecurityHeaders } from "./lib/security-headers";
 
@@ -48,7 +48,7 @@ export default {
       // this still has to answer, because it is how you find out which build
       // is broken.
       if (url.pathname === VERSION_PATH) {
-        return withSecurityHeaders(versionResponse());
+        return withSecurityHeaders(await versionResponseWithPayments());
       }
 
       if (url.pathname === WEBHOOK_PATH || url.pathname === MAESTR_WEBHOOK_PATH) {

@@ -263,8 +263,9 @@ function PaymentGuidance({
           لم يصلنا تأكيد الدفع بعد.
         </p>
         <p className="mt-2 font-sans text-xs leading-relaxed text-muted">
-          A payment can take a minute to confirm. Refresh this page shortly. If it stays pending,
-          nothing has been charged and you can book again.
+          A card payment confirms within a minute; refresh this page shortly. If you paid by
+          InstaPay, confirmation can take longer while the transfer is matched. Please do not pay
+          again: your QR appears here, and under Find my booking, once it is confirmed.
         </p>
       </div>
     );
