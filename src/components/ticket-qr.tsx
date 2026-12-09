@@ -178,7 +178,9 @@ async function drawTicket(svg: string, orderNumber: string, admits?: number): Pr
   ctx.textAlign = "center";
   ctx.fillStyle = COLOURS.ink;
   ctx.font = `600 52px ${LATIN}`;
-  ctx.fillText(spaced(orderNumber), W / 2, y);
+  if ("letterSpacing" in ctx) (ctx as { letterSpacing: string }).letterSpacing = "4px";
+  ctx.fillText(orderNumber, W / 2, y);
+  if ("letterSpacing" in ctx) (ctx as { letterSpacing: string }).letterSpacing = "0px";
   y += 60;
   if (admits && admits > 0) {
     ctx.fillStyle = COLOURS.muted;
@@ -212,10 +214,6 @@ async function drawTicket(svg: string, orderNumber: string, admits?: number): Pr
   return await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/png"),
   );
-}
-
-function spaced(code: string): string {
-  return code.split("").join(" ").replace(/ - /g, "-");
 }
 
 function loadSvg(svg: string): Promise<HTMLImageElement> {
