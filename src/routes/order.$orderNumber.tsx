@@ -88,7 +88,11 @@ function OrderPage() {
 
           <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
             {status.ticketQr ? (
-              <TicketQr svg={status.ticketQr} />
+              <TicketQr
+                svg={status.ticketQr}
+                orderNumber={status.orderNumber}
+                admits={status.lines.reduce((total, line) => total + line.quantity, 0)}
+              />
             ) : (
               status.paymentStatus !== "paid" && (
                 <p className="border border-dashed border-border p-3 font-sans text-[11px] leading-relaxed text-muted">
@@ -139,8 +143,9 @@ function OrderPage() {
         </div>
 
         <p className="mt-8 font-sans text-xs leading-relaxed text-muted">
-          Screenshot this ticket, or find it again any time with {UI.trackOrder.toLowerCase()}. At
-          the door we scan the QR; if your phone is dead, your mobile number works too.
+          Save the ticket or screenshot it, and you can find it again any time with{" "}
+          {UI.trackOrder.toLowerCase()}. At the door we scan the QR; if your phone is dead, your
+          mobile number works too.
         </p>
       </div>
 

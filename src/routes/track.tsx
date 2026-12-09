@@ -211,7 +211,11 @@ function OrderDetail({ order }: { order: TrackedOrder }) {
 
       {order.ticketQr && (
         <div className="border-b border-border px-6 py-6">
-          <TicketQr svg={order.ticketQr} />
+          <TicketQr
+            svg={order.ticketQr}
+            orderNumber={order.orderNumber}
+            admits={order.lines.reduce((total, line) => total + line.quantity, 0)}
+          />
         </div>
       )}
 
