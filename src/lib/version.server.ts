@@ -45,7 +45,10 @@ export interface VersionInfo {
 }
 
 function notificationChannels(): VersionInfo["orderNotifications"] {
-  const email = Boolean(envOr("RESEND_API_KEY", "") && envOr("ORDER_NOTIFICATION_EMAIL", ""));
+  const sender = Boolean(
+    envOr("RESEND_API_KEY", "") || (envOr("GMAIL_USER", "") && envOr("GMAIL_APP_PASSWORD", "")),
+  );
+  const email = sender && Boolean(envOr("ORDER_NOTIFICATION_EMAIL", ""));
   const telegram = Boolean(envOr("TELEGRAM_BOT_TOKEN", "") && envOr("TELEGRAM_CHAT_ID", ""));
   if (email && telegram) return "email+telegram";
   if (email) return "email";
@@ -93,6 +96,13 @@ export function versionInfo(): VersionInfo {
  */
 export async function versionResponseWithPayments(): Promise<Response> {
   const info: Record<string, unknown> = { ...versionInfo() };
+  // Which service sends email: "gmail" reaches anyone; "resend" (sandbox) only its owner.
+  info["mailSender"] =
+    envOr("GMAIL_USER", "") && envOr("GMAIL_APP_PASSWORD", "")
+      ? "gmail"
+      : envOr("RESEND_API_KEY", "")
+        ? "resend-sandbox"
+        : "off";
   if (envOr("MAESTR_API_KEY", "")) {
     try {
       const { enabledMethods } = await import("./maestr/client.server");

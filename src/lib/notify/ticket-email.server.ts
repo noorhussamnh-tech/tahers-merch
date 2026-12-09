@@ -17,6 +17,7 @@
  *
  * Never throws: an email problem must not turn a paid booking into an error.
  */
+import { mailConfigured, sendMail } from "@/lib/notify/mailer.server";
 import { EVENT } from "@/lib/catalog/copy";
 import { SITE_ORIGIN } from "@/lib/seo/structured-data";
 import { getServiceClient } from "@/lib/supabase/service.server";
@@ -126,7 +127,7 @@ export function buildTicketEmail(ticket: TicketEmail): {
 }
 
 export function ticketEmailConfigured(): boolean {
-  return Boolean(process.env["RESEND_API_KEY"]);
+  return mailConfigured();
 }
 
 interface OrderRow {
@@ -149,8 +150,7 @@ export async function sendTicketEmail(
   options: { force?: boolean } = {},
 ): Promise<TicketEmailResult> {
   try {
-    const apiKey = process.env["RESEND_API_KEY"];
-    if (!apiKey) return "not_configured";
+    if (!mailConfigured()) return "not_configured";
 
     const supabase = getServiceClient();
     const { data, error } = await supabase
@@ -202,37 +202,21 @@ export async function sendTicketEmail(
       customerName: data.customer_name,
       seats,
     });
-    const from = process.env["RESEND_FROM"] ?? "Taher El Moataz Bellah <onboarding@resend.dev>";
     const replyTo = (process.env["ORDER_NOTIFICATION_EMAIL"] ?? "").split(",")[0]?.trim();
-
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
+    const ok = await sendMail(
+      {
         to: [to],
         subject,
         html,
         text,
-        ...(replyTo ? { reply_to: replyTo } : {}),
+        replyTo,
         attachments: [
-          {
-            filename: `ticket-${data.order_number}.png`,
-            content: png.toString("base64"),
-            content_id: QR_CID,
-          },
+          { filename: `ticket-${data.order_number}.png`, content: png, contentId: QR_CID },
         ],
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!response.ok) {
-      console.error(
-        "[tickets] ticket email rejected",
-        data.order_number,
-        response.status,
-        (await response.text()).slice(0, 400),
-      );
+      },
+      `[tickets] ticket email ${data.order_number}`,
+    );
+    if (!ok) {
       await release(data.id, options.force);
       return "failed";
     }

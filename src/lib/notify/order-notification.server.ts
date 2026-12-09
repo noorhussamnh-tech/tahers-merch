@@ -14,6 +14,7 @@
  * Every path swallows its own errors and logs them, nothing here is awaited by
  * the checkout, and "not configured" is a normal state rather than a failure.
  */
+import { mailConfigured, sendMail } from "@/lib/notify/mailer.server";
 import { notifyNewOrderTelegram } from "./telegram.server";
 
 export interface OrderNotification {
@@ -114,42 +115,14 @@ function recipients(): string[] {
 }
 
 export function emailConfigured(): boolean {
-  return Boolean(process.env["RESEND_API_KEY"]) && recipients().length > 0;
+  return mailConfigured() && recipients().length > 0;
 }
 
 async function sendEmail(order: OrderNotification): Promise<void> {
-  const apiKey = process.env["RESEND_API_KEY"];
   const to = recipients();
-  if (!apiKey || to.length === 0) return;
-
-  /*
-   * Until a domain is verified with Resend, this must stay as their sandbox
-   * sender -- and that sender can only deliver to the address that owns the
-   * Resend account. Once a domain exists, verify it and set RESEND_FROM to
-   * something like "Taher El Moataz Bellah <tickets@yourdomain.com>", and mail will
-   * reach anybody.
-   */
-  const from = process.env["RESEND_FROM"] ?? "Taher El Moataz Bellah <onboarding@resend.dev>";
+  if (to.length === 0) return;
   const { subject, html } = buildOrderEmail(order);
-
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from, to, subject, html }),
-    // A notification is not worth holding a request open for.
-    signal: AbortSignal.timeout(6000),
-  });
-
-  if (!response.ok) {
-    console.error(
-      "[taher-caps] order email rejected",
-      response.status,
-      (await response.text()).slice(0, 400),
-    );
-  }
+  await sendMail({ to, subject, html }, "[tickets] order alert");
 }
 
 /**
