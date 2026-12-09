@@ -62,7 +62,7 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
       ? `Cash on delivery — <strong>collect ${egp(order.total)}</strong>`
       : order.paymentMethod === "instapay"
         ? `Instapay — <strong style="color:#7d252a;">NOT PAID YET (${egp(order.total)})</strong>. Check the transfer arrived and mark it paid in /admin. The booking is not valid at the door until you have.`
-        : `Paid online — ${egp(order.total)}`;
+        : `Online (card or InstaPay) — ${egp(order.total)}, <strong>not confirmed yet</strong>. The buyer is on the payment page now; the booking shows as paid in /admin once Maestr confirms it.`;
 
   const row = (label: string, value: string) =>
     `<tr>
@@ -93,8 +93,8 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
       </tbody>
     </table>
     <div style="padding:16px 24px;border-top:1px solid #cfc6b9;font-size:12px;color:#756c62;">
-      At the door, look the booking up in /admin by its code or the mobile
-      number, and mark it as attended.
+      At the door, scan the buyer's QR at /door, or search there by booking
+      code or mobile number.
     </div>
   </div>
 </body></html>`,
