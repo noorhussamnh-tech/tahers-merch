@@ -55,8 +55,7 @@ export function SiteHeader() {
           </nav>
 
           <Link
-            to="/"
-            hash="tickets"
+            to="/checkout"
             className="cta flex h-11 shrink-0 items-center gap-2 border border-poster bg-poster px-3 text-white transition-colors hover:bg-transparent sm:px-5"
           >
             <Ticket className="hidden h-4 w-4 sm:block" strokeWidth={2.25} aria-hidden />

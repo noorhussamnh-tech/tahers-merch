@@ -108,7 +108,7 @@ export function Hero({ product }: { product: Product | undefined }) {
               MEET THE AUTHOR
             </Link>
             <Button asChild size="lg" variant="poster" className="h-14 px-7 text-base shadow-none">
-              <Link to="/" hash="tickets">
+              <Link to="/checkout">
                 <Ticket className="h-5 w-5" aria-hidden />
                 {ticketCta(product)}
               </Link>
@@ -438,8 +438,7 @@ export function StickyTicketBar({ product }: { product: Product | undefined }) {
           </p>
         </div>
         <Link
-          to="/"
-          hash="tickets"
+          to="/checkout"
           tabIndex={shown ? 0 : -1}
           className="cta flex h-11 shrink-0 items-center gap-2 rounded-sm bg-poster px-4 text-poster-foreground"
         >
@@ -660,7 +659,7 @@ export function SiteFooter() {
             <ul className="flex flex-col gap-3 md:items-end">
               {[
                 { label: "THE NIGHT", to: "/" as const, hash: "night" },
-                { label: UI.getTickets, to: "/" as const, hash: "tickets" },
+                { label: UI.getTickets, to: "/checkout" as const },
                 { label: "FAQ", to: "/" as const, hash: "faq" },
                 { label: UI.trackOrder, to: "/track" as const },
                 { label: "ABOUT TAHER", to: "/about" as const },

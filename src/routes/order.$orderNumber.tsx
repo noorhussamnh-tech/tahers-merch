@@ -279,9 +279,7 @@ function PaymentGuidance({
         Nothing has been charged and the seats have been released. You can book again.
       </p>
       <Button asChild variant="outline" size="sm" className="mt-4">
-        <Link to="/" hash="tickets">
-          {UI.tryAgain}
-        </Link>
+        <Link to="/checkout">{UI.tryAgain}</Link>
       </Button>
     </div>
   );

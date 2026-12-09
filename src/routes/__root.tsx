@@ -90,8 +90,7 @@ function NotFound() {
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <Link
-          to="/"
-          hash="tickets"
+          to="/checkout"
           className="cta inline-flex h-12 items-center bg-poster px-6 text-white transition-colors hover:bg-foreground"
         >
           GET TICKETS

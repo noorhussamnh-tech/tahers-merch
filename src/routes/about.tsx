@@ -145,8 +145,7 @@ function AboutPage() {
               </p>
             </div>
             <Link
-              to="/"
-              hash="tickets"
+              to="/checkout"
               className="cta inline-flex h-12 shrink-0 items-center gap-2 border border-white px-5 text-white transition-colors hover:bg-white hover:text-poster"
             >
               <Ticket className="h-4 w-4" aria-hidden />

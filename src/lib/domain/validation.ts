@@ -64,9 +64,9 @@ export const customerSchema = z.object({
   mobile: mobileSchema,
   // Required: the QR ticket is emailed here once the booking is paid.
   email: z
-    .string({ required_error: "Enter your email: your ticket is sent there." })
+    .string({ required_error: "Enter your email address." })
     .trim()
-    .min(1, "Enter your email: your ticket is sent there.")
+    .min(1, "Enter your email address.")
     .email("Enter a valid email address.")
     .max(200),
 });

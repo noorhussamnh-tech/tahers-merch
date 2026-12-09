@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus } from "lucide-react";
 
-import { CART_EMPTY, EVENT, UI, pageTitle } from "@/lib/catalog/copy";
+import { EVENT, UI, pageTitle } from "@/lib/catalog/copy";
 import { Route as RootRoute } from "./__root";
 import { MAX_QUANTITY_PER_LINE, checkoutSchema, fieldErrors } from "@/lib/domain/validation";
 import { formatEGP } from "@/lib/domain/money";
@@ -78,6 +78,14 @@ function CheckoutPage() {
     [cart.lines],
   );
 
+  // Arrived from a "Get tickets" button with nothing picked yet: one ticket.
+  const ticketOnSale = products.some(
+    (p) => p.slug === "launch-ticket" && p.active && p.available > 0,
+  );
+  useEffect(() => {
+    if (cart.ready && cart.lines.length === 0 && ticketOnSale) cart.add("launch-ticket", 1);
+  }, [cart, ticketOnSale]);
+
   // Re-price whenever the seat count or the discount code changes.
   useEffect(() => {
     if (items.length === 0) {
@@ -99,8 +107,13 @@ function CheckoutPage() {
     };
   }, [items, appliedCode]);
 
+  const ticket = products.find((p) => p.slug === "launch-ticket");
+  const onSale = Boolean(ticket?.active && ticket.available > 0);
+
   if (cart.ready && cart.lines.length === 0) {
-    return <EmptyCheckout />;
+    // "Get tickets" lands here directly: start with one ticket picked, and
+    // the count can be changed below. When sales are closed, say so instead.
+    return onSale ? null : <EmptyCheckout soldOut={Boolean(ticket?.active)} />;
   }
 
   const set = (field: keyof typeof EMPTY_FORM) => (value: string) => {
@@ -232,7 +245,7 @@ function CheckoutPage() {
               />
             </Field>
 
-            <Field label="Email (your ticket is sent here)" name="email" error={errors["email"]}>
+            <Field label="Email" name="email" error={errors["email"]}>
               <input
                 id="email"
                 name="email"
@@ -494,12 +507,19 @@ function PaymentOption({
   );
 }
 
-function EmptyCheckout() {
+function EmptyCheckout({ soldOut }: { soldOut: boolean }) {
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-8 px-5 text-center">
-      <h1 className="font-display text-headline text-foreground">{CART_EMPTY.heading}</h1>
-      <Link to="/" hash="tickets" className="control text-signal underline underline-offset-4">
-        {CART_EMPTY.action}
+    <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-6 px-5 text-center">
+      <h1 dir="rtl" className="headline-ar text-headline text-foreground">
+        {soldOut ? "التذاكر نفدت" : "الحجز يفتح قريبًا"}
+      </h1>
+      <p className="font-sans text-sm text-muted">
+        {soldOut
+          ? "Tickets are sold out."
+          : "Booking opens soon. Follow @taherelmoataz for the announcement."}
+      </p>
+      <Link to="/" className="control text-signal underline underline-offset-4">
+        Back to the event
       </Link>
     </div>
   );
