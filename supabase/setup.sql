@@ -3,7 +3,7 @@
 --
 -- ONE file. Paste the whole thing into the Supabase SQL Editor and press Run.
 --
--- It is every migration (0001–0012) concatenated in order, so you do not have
+-- It is every migration (0001–0013) concatenated in order, so you do not have
 -- to run every file by hand. Running it on a FRESH project is safe.
 --
 -- What it creates:
@@ -2585,6 +2585,25 @@ alter table tc_orders
 
 comment on column tc_orders.ticket_emailed_at is
   'When the QR ticket was emailed to the buyer. Set by the server (service role) only.';
+
+-- ###########################################################################
+-- 0013_order_number_search_path.sql
+-- ###########################################################################
+
+-- ===========================================================================
+-- 0013 · Booking codes on Supabase
+--
+-- tc_generate_order_number uses gen_random_bytes from pgcrypto. On Supabase,
+-- pgcrypto lives in the `extensions` schema, and the checkout functions run
+-- with search_path = public, pg_temp, so every booking failed with
+-- "function gen_random_bytes(integer) does not exist".
+--
+-- Pinning the function's own search_path fixes it wherever pgcrypto is
+-- installed (extensions on Supabase, public on a plain Postgres). A schema
+-- in the list that does not exist is simply skipped. Safe to run twice.
+-- ===========================================================================
+
+alter function tc_generate_order_number() set search_path = public, extensions, pg_temp;
 
 -- ===========================================================================
 -- Done. Two things left, both in the Supabase dashboard:
