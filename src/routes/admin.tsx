@@ -635,7 +635,7 @@ function OrderCard({ order, onChanged }: { order: AdminOrder; onChanged: () => v
 
       {order.paymobTransactionId && (
         <p className="mt-3 font-sans text-xs text-muted">
-          Paymob transaction {order.paymobTransactionId}
+          Card payment reference {order.paymobTransactionId}
         </p>
       )}
 

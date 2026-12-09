@@ -11,6 +11,7 @@
  *      failed.
  */
 import { handlePaymobWebhook } from "./lib/paymob/webhook.server";
+import { handleMaestrWebhook } from "./lib/maestr/webhook.server";
 import { versionResponse } from "./lib/version.server";
 import { renderErrorPage } from "./lib/error-page";
 import { withSecurityHeaders } from "./lib/security-headers";
@@ -32,6 +33,8 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 /** The path Paymob is told to notify. Changing it means changing the dashboard. */
 const WEBHOOK_PATH = "/api/paymob/webhook";
+/** Where Maestr is told to notify (Maestr > Developers > Webhooks). */
+const MAESTR_WEBHOOK_PATH = "/api/maestr/webhook";
 
 /** Says which commit is live. See lib/version.server.ts for why it exists. */
 const VERSION_PATH = "/api/version";
@@ -48,7 +51,8 @@ export default {
         return withSecurityHeaders(versionResponse());
       }
 
-      if (url.pathname === WEBHOOK_PATH) {
+      if (url.pathname === WEBHOOK_PATH || url.pathname === MAESTR_WEBHOOK_PATH) {
+        const isMaestr = url.pathname === MAESTR_WEBHOOK_PATH;
         if (request.method !== "POST") {
           return withSecurityHeaders(
             new Response(JSON.stringify({ error: "method_not_allowed" }), {
@@ -65,9 +69,11 @@ export default {
         // transient or a missing environment variable, and Paymob retrying is
         // what we want -- but it has to be a 500 it can parse.
         try {
-          return withSecurityHeaders(await handlePaymobWebhook(request));
+          return withSecurityHeaders(
+            await (isMaestr ? handleMaestrWebhook(request) : handlePaymobWebhook(request)),
+          );
         } catch (error) {
-          console.error("[taher-caps] Paymob webhook threw", error);
+          console.error("[payments] webhook threw", url.pathname, error);
           return withSecurityHeaders(
             new Response(JSON.stringify({ error: "webhook_failed" }), {
               status: 500,

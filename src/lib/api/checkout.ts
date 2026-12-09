@@ -18,6 +18,9 @@ import { getServiceClient, toApiError } from "@/lib/supabase/service.server";
 import { ApiError } from "@/lib/errors";
 import { checkoutSchema, type CheckoutInput } from "@/lib/domain/validation";
 import { createIntention, paymobConfigured } from "@/lib/paymob/client.server";
+import { createPaymentIntent, maestrConfigured } from "@/lib/maestr/client.server";
+import { EVENT } from "@/lib/catalog/copy";
+import { SITE_ORIGIN } from "@/lib/seo/structured-data";
 import { notifyNewOrder } from "@/lib/notify/order-notification.server";
 import { siteUrl } from "@/lib/supabase/config";
 import type { PlacedOrder, PricedLine } from "@/lib/domain/types";
@@ -127,7 +130,8 @@ export const placeOrder = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<PlacedOrder> => {
     await enforceRateLimit("checkout", CHECKOUT_LIMIT, CHECKOUT_WINDOW_SECONDS);
 
-    if (data.paymentMethod === "paymob" && !paymobConfigured()) {
+    // "paymob" is the stored name for "card, online"; Maestr takes it when set.
+    if (data.paymentMethod === "paymob" && !maestrConfigured() && !paymobConfigured()) {
       throw new ApiError(
         "paymob_unavailable",
         "Card payment is not available right now. Please try again shortly.",
@@ -194,6 +198,25 @@ export const placeOrder = createServerFn({ method: "POST" })
     // alternative, creating the intention first, would risk a charge against
     // an order that was never written down.
     try {
+      if (maestrConfigured()) {
+        const seats = order.lines.reduce((n, line) => n + line.quantity, 0);
+        const intent = await createPaymentIntent({
+          amountPiastres: order.total,
+          orderNumber: order.orderNumber,
+          customer: data.customer,
+          description: `${EVENT.title}: ${seats} ticket${seats === 1 ? "" : "s"} (${order.orderNumber})`,
+          // Maestr requires an absolute HTTPS address.
+          returnUrl: `${siteUrl().startsWith("https://") ? siteUrl() : SITE_ORIGIN}/order/${order.orderNumber}`,
+        });
+        if (!intent.checkout_url) throw new Error("Maestr returned no checkout_url");
+        await supabase.rpc("tc_attach_payment_reference", {
+          p_order_number: order.orderNumber,
+          p_intention_id: intent.id,
+          p_paymob_order_id: intent.payment_reference ?? "",
+        });
+        return { ...placed, checkoutUrl: intent.checkout_url };
+      }
+
       const intention = await createIntention({
         amountPiastres: order.total,
         orderNumber: order.orderNumber,

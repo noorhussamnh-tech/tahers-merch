@@ -33,6 +33,13 @@ export interface VersionInfo {
    */
   readonly orderNotifications: "email" | "email+telegram" | "telegram" | "off";
 
+  /**
+   * Which card gateway this deployment can use, and whether its webhook
+   * secret is present. Presence and test/live mode only -- never a value.
+   */
+  readonly payments: "maestr-test" | "maestr-live" | "paymob" | "off";
+  readonly paymentWebhook: boolean;
+
   /** When this request was served -- proof the answer is not itself cached. */
   readonly now: string;
 }
@@ -59,6 +66,13 @@ function envOr(name: string, fallback: string): string {
   return value === undefined || value.trim() === "" ? fallback : value;
 }
 
+function payments(): VersionInfo["payments"] {
+  const maestr = envOr("MAESTR_API_KEY", "");
+  if (maestr) return maestr.trim().startsWith("mstr_test_") ? "maestr-test" : "maestr-live";
+  if (envOr("PAYMOB_SECRET_KEY", "")) return "paymob";
+  return "off";
+}
+
 export function versionInfo(): VersionInfo {
   return {
     commit: envOr("VERCEL_GIT_COMMIT_SHA", "unknown").slice(0, 8),
@@ -66,6 +80,8 @@ export function versionInfo(): VersionInfo {
     environment: envOr("VERCEL_ENV", "local"),
     region: envOr("VERCEL_REGION", "local"),
     orderNotifications: notificationChannels(),
+    payments: payments(),
+    paymentWebhook: Boolean(envOr("MAESTR_WEBHOOK_SECRET", "") || envOr("PAYMOB_HMAC_SECRET", "")),
     now: new Date().toISOString(),
   };
 }

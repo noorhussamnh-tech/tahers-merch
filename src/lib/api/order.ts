@@ -6,7 +6,7 @@
  *   1. Straight from checkout, in which case the browser already holds the
  *      full confirmation -- name, address, the lot -- because `placeOrder`
  *      returned it. Nothing is fetched.
- *   2. Back from Paymob, on a fresh page load with only the order number in
+ *   2. Back from the card payment page, on a fresh page load with only the order number in
  *      the URL. That is what this function is for, and it is why it returns
  *      no personal data at all: an order number in a browser history, a
  *      shared link or a referrer header must not be enough to learn who
@@ -21,6 +21,8 @@ import { getRequestIP } from "@tanstack/react-start/server";
 import { getServiceClient, toApiError } from "@/lib/supabase/service.server";
 import { ApiError } from "@/lib/errors";
 import { qrEligible, ticketQrSvg } from "@/lib/tickets/qr.server";
+import { maestrConfigured } from "@/lib/maestr/client.server";
+import { settleFromMaestr } from "@/lib/maestr/webhook.server";
 import type {
   FulfilmentStatus,
   PaymentMethod,
@@ -78,7 +80,40 @@ export const getOrderStatus = createServerFn({ method: "POST" })
     });
 
     if (error) throw toApiError(error, "getOrderStatus");
-    const status = (order as OrderStatus | null) ?? null;
+    let status = (order as OrderStatus | null) ?? null;
+
+    /*
+     * Back from Maestr before its webhook has landed (or if it never does):
+     * ask Maestr directly. settleFromMaestr reads the payment with our own key
+     * and applies it exactly as the webhook would, so this cannot mark
+     * anything paid that Maestr has not confirmed.
+     */
+    if (
+      status &&
+      status.paymentStatus === "pending" &&
+      status.paymentMethod === "paymob" &&
+      maestrConfigured()
+    ) {
+      const { data: row } = await supabase
+        .from("tc_orders")
+        .select("paymob_intention_id")
+        .eq("order_number", status.orderNumber)
+        .maybeSingle<{ paymob_intention_id: string | null }>();
+      if (row?.paymob_intention_id) {
+        try {
+          const settled = await settleFromMaestr(row.paymob_intention_id);
+          if (settled.status === 200) {
+            const { data: fresh } = await supabase.rpc("tc_order_status", {
+              p_order_number: status.orderNumber,
+            });
+            if (fresh) status = fresh as OrderStatus;
+          }
+        } catch (cause) {
+          console.warn("[maestr] status check failed for", status.orderNumber, cause);
+        }
+      }
+    }
+
     if (!status || !qrEligible(status)) return status;
     return { ...status, ticketQr: await ticketQrSvg(status.orderNumber) };
   });
