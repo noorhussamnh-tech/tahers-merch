@@ -78,10 +78,11 @@ export function buildTicketEmail(ticket: TicketEmail): {
         <tr><td style="background:#0c0606;padding:22px 28px;">
           <div style="font-family:${sans};font-size:15px;color:#f2eae4;"><b style="font-weight:700;">Taher</b> <span style="font-weight:300;">El Moataz Bellah</span></div>
         </td></tr>
-        <tr><td style="background:#9e1620;padding:26px 28px;direction:rtl;text-align:right;">
-          <div style="font-family:${arabic};font-size:13px;color:#f2eae4;opacity:.85;">${escapeHtml(EVENT.kicker)} · ${escapeHtml(EVENT.occasion)}</div>
-          <div style="font-family:${arabic};font-size:30px;font-weight:700;line-height:1.3;color:#ffffff;margin-top:4px;">${escapeHtml(EVENT.title)}</div>
-          <div style="font-family:${arabic};font-size:15px;color:#f2eae4;margin-top:4px;">${escapeHtml(EVENT.lineup.join(" × "))}</div>
+        <tr><td style="padding:0;background:#0c0606;">
+          <img src="${SITE_ORIGIN}/images/email/poster-640.jpg" width="520" alt="${escapeHtml(EVENT.title)}: ${escapeHtml(EVENT.lineup.join(" × "))}" style="display:block;width:100%;max-width:520px;height:auto;border:0;">
+        </td></tr>
+        <tr><td style="background:#9e1620;padding:16px 28px;direction:rtl;text-align:right;">
+          <div style="font-family:${arabic};font-size:15px;font-weight:700;color:#ffffff;">${escapeHtml(EVENT.kicker)} · ${escapeHtml(EVENT.occasion)}</div>
         </td></tr>
         <tr><td style="padding:28px 28px 8px;font-family:${sans};font-size:15px;line-height:1.6;color:#0c0606;">
           Hi ${name}, you're in. This is your ticket. Show the QR at the door; one code admits everyone on the booking.

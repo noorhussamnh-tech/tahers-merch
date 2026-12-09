@@ -61,13 +61,13 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
     order.paymentMethod === "cod"
       ? `Cash on delivery — <strong>collect ${egp(order.total)}</strong>`
       : order.paymentMethod === "instapay"
-        ? `Instapay — <strong style="color:#7d252a;">NOT PAID YET (${egp(order.total)})</strong>. Check the transfer arrived and mark it paid in /admin. The booking is not valid at the door until you have.`
+        ? `Instapay — <strong style="color:#9e1620;">NOT PAID YET (${egp(order.total)})</strong>. Check the transfer arrived and mark it paid in /admin. The booking is not valid at the door until you have.`
         : `Online (card or InstaPay) — ${egp(order.total)}, <strong>not confirmed yet</strong>. The buyer is on the payment page now; the booking shows as paid in /admin once Maestr confirms it.`;
 
   const row = (label: string, value: string) =>
     `<tr>
-       <td style="padding:10px 16px 10px 0;color:#756c62;font-size:13px;vertical-align:top;white-space:nowrap;">${label}</td>
-       <td style="padding:10px 0;color:#17130f;font-size:14px;line-height:1.6;">${value}</td>
+       <td style="padding:10px 16px 10px 0;color:#706260;font-size:12px;letter-spacing:.04em;vertical-align:top;white-space:nowrap;border-top:1px solid #e3d9d2;">${label}</td>
+       <td style="padding:10px 0;color:#0c0606;font-size:14px;line-height:1.6;border-top:1px solid #e3d9d2;">${value}</td>
      </tr>`;
 
   return {
@@ -78,23 +78,28 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
         ? `New booking ${order.orderNumber} — ${egp(order.total)} — AWAITING TRANSFER`
         : `New booking ${order.orderNumber} — ${egp(order.total)}`,
     html: `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#f5f0e6;font-family:-apple-system,'Segoe UI',sans-serif;">
-  <div style="max-width:560px;margin:0 auto;background:#fffdf8;border:1px solid #cfc6b9;">
-    <div style="background:#17130f;color:#f5f0e6;padding:16px 24px;">
-      <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;">Taher El Moataz Bellah · Bookings</div>
-      <div style="font-size:20px;margin-top:4px;">New booking ${escapeHtml(order.orderNumber)}</div>
+<html><body style="margin:0;padding:24px 12px;background:#f2eae4;font-family:'Poppins','Helvetica Neue',Arial,sans-serif;">
+  <div style="max-width:560px;margin:0 auto;background:#fbf7f4;border:1px solid #e3d9d2;">
+    <div style="background:#0c0606;color:#f2eae4;padding:18px 24px;">
+      <div style="font-size:14px;"><b style="font-weight:700;">Taher</b> <span style="font-weight:300;">El Moataz Bellah</span></div>
+      <div style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#e5584b;margin-top:6px;">Bookings · organisers only</div>
     </div>
-    <table style="width:100%;border-collapse:collapse;padding:24px;" cellpadding="0" cellspacing="0">
-      <tbody style="display:table;width:100%;padding:8px 24px 24px;">
+    <div style="background:#9e1620;color:#ffffff;padding:16px 24px;">
+      <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;">New booking</div>
+      <div style="font-size:22px;font-weight:600;letter-spacing:-.01em;margin-top:2px;">${escapeHtml(order.orderNumber)}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;" cellpadding="0" cellspacing="0">
+      <tbody style="display:table;width:100%;padding:8px 24px 16px;">
         ${row("Tickets", items)}
         ${row("Payment", payment)}
         ${row("Customer", escapeHtml(order.customerName))}
-        ${row("Phone", `<a href="tel:${escapeHtml(order.customerMobile)}" style="color:#7d252a;">${escapeHtml(order.customerMobile)}</a>`)}
+        ${row("Phone", `<a href="tel:${escapeHtml(order.customerMobile)}" style="color:#9e1620;">${escapeHtml(order.customerMobile)}</a>`)}
       </tbody>
     </table>
-    <div style="padding:16px 24px;border-top:1px solid #cfc6b9;font-size:12px;color:#756c62;">
+    <div style="padding:14px 24px 20px;border-top:1px solid #e3d9d2;font-size:12px;line-height:1.6;color:#706260;">
       At the door, scan the buyer's QR at /door, or search there by booking
-      code or mobile number.
+      code or mobile number. This is an internal alert; the buyer gets their
+      own ticket.
     </div>
   </div>
 </body></html>`,
