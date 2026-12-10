@@ -898,4 +898,79 @@ begin
 end;
 $$;
 
+\echo '== seat holds: 15 minutes, released once, late payments honoured ===='
+
+do $$
+declare
+  a jsonb; b jsonb; c jsonb; r jsonb;
+  p tc_products%rowtype;
+  mins numeric;
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  update tc_products set stock_quantity = 4, reserved_quantity = 0, active = true
+   where slug = 'launch-ticket';
+
+  a := tc_place_order('[{"slug":"launch-ticket","quantity":2}]'::jsonb,
+    '{"fullName":"Late Payer","mobile":"01033330001"}'::jsonb, '{}'::jsonb,
+    'paymob', gen_random_uuid());
+  select extract(epoch from reservation_expires_at - created_at) / 60 into mins
+    from tc_orders where order_number = a ->> 'orderNumber';
+  perform assert(mins between 14.9 and 15.1, 'holds: an online booking holds its seats for 15 minutes');
+
+  -- The hold runs out and the clean-up releases it.
+  update tc_orders set reservation_expires_at = now() - interval '1 minute'
+   where order_number = a ->> 'orderNumber';
+  perform tc_release_expired_reservations();
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(p.reserved_quantity = 0, 'holds: expired hold released');
+
+  -- Someone else holds 2 of the 4 seats now.
+  b := tc_place_order('[{"slug":"launch-ticket","quantity":2}]'::jsonb,
+    '{"fullName":"Next Buyer","mobile":"01033330002"}'::jsonb, '{}'::jsonb,
+    'paymob', gen_random_uuid());
+
+  -- A late "cancelled" event for the released booking gives nothing back twice.
+  r := tc_fail_payment(a ->> 'orderNumber', 'cancelled', 'late-cancel-a', '{}'::jsonb);
+  perform assert(r ->> 'result' = 'already_released', 'holds: no second release');
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(p.reserved_quantity = 2, 'holds: the other buyer keeps their hold');
+
+  -- The released booking's payment lands late: honoured from the 2 free seats.
+  r := tc_confirm_payment(a ->> 'orderNumber', 'tx-late-a',
+    (a ->> 'total')::int, 'late-success-a', '{}'::jsonb);
+  perform assert(r ->> 'result' = 'confirmed' and (r ->> 'late')::boolean,
+    'holds: a late payment is still confirmed');
+  perform assert((r ->> 'overCapacity')::int = 0, 'holds: late payment fitted in the free seats');
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(p.stock_quantity = 2 and p.reserved_quantity = 2,
+    'holds: late seats come from free seats, not from the other hold');
+  perform assert((select payment_status from tc_orders where order_number = a ->> 'orderNumber') = 'paid',
+    'holds: late payer is paid');
+
+  -- Now full. Another booking expires, is released, and pays late anyway.
+  update tc_orders set reservation_expires_at = now() - interval '1 minute'
+   where order_number = b ->> 'orderNumber';
+  perform tc_release_expired_reservations();
+  c := tc_place_order('[{"slug":"launch-ticket","quantity":2}]'::jsonb,
+    '{"fullName":"Took The Seats","mobile":"01033330003"}'::jsonb, '{}'::jsonb,
+    'paymob', gen_random_uuid());
+  r := tc_confirm_payment(b ->> 'orderNumber', 'tx-late-b',
+    (b ->> 'total')::int, 'late-success-b', '{}'::jsonb);
+  perform assert(r ->> 'result' = 'confirmed', 'holds: paid over capacity is still confirmed');
+  perform assert((r ->> 'overCapacity')::int = 2, 'holds: over-capacity seats counted');
+  perform assert(exists (
+      select 1 from tc_order_status_history h join tc_orders o on o.id = h.order_id
+       where o.order_number = b ->> 'orderNumber' and h.note like 'OVER CAPACITY by 2%'),
+    'holds: over capacity flagged for the organisers');
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(p.reserved_quantity = 2, 'holds: the third buyer keeps their hold');
+
+  -- A normal on-time payment still works as before.
+  r := tc_confirm_payment(c ->> 'orderNumber', 'tx-c', (c ->> 'total')::int, 'ok-c', '{}'::jsonb);
+  perform assert(r ->> 'result' = 'confirmed' and not (r ->> 'late')::boolean, 'holds: on-time payment');
+  select * into p from tc_products where slug = 'launch-ticket';
+  perform assert(p.stock_quantity = 0 and p.reserved_quantity = 0, 'holds: on-time seats deducted');
+end;
+$$;
+
 \echo '== every check passed ================================================'

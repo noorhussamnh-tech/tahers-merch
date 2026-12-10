@@ -29,12 +29,13 @@ are specific to running behind a proxy that rewrites `x-forwarded-for`.
 
 4. Create an administrator — see `docs/ADMIN-SETUP.md`.
 
-5. Schedule the reservation sweep. Without it an abandoned online checkout
-   holds its stock indefinitely:
+5. Schedule the reservation sweep (migration 0014 does this for you on
+   Supabase, every minute; holds last 15 minutes). Without it an abandoned
+   online checkout holds its stock indefinitely:
 
    ```sql
    select cron.schedule(
-     'release-expired-reservations', '*/5 * * * *',
+     'release-expired-reservations', '* * * * *',
      $$ select tc_release_expired_reservations() $$
    );
    ```

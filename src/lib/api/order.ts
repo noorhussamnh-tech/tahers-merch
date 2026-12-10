@@ -83,14 +83,17 @@ export const getOrderStatus = createServerFn({ method: "POST" })
     let status = (order as OrderStatus | null) ?? null;
 
     /*
-     * Back from Maestr before its webhook has landed (or if it never does):
+     * Back from Maestr before its webhook has landed (or if it never does),
+     * including a payment that landed after the hold expired:
      * ask Maestr directly. settleFromMaestr reads the payment with our own key
      * and applies it exactly as the webhook would, so this cannot mark
      * anything paid that Maestr has not confirmed.
      */
     if (
       status &&
-      status.paymentStatus === "pending" &&
+      // "cancelled"/"failed" too: a payment can land after its hold expired,
+      // and the buyer must still get their ticket if Maestr's webhook is late.
+      ["pending", "cancelled", "failed"].includes(status.paymentStatus) &&
       status.paymentMethod === "paymob" &&
       maestrConfigured()
     ) {

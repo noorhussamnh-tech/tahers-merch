@@ -268,9 +268,10 @@ function PaymentGuidance({
           لم يصلنا تأكيد الدفع بعد.
         </p>
         <p className="mt-2 font-sans text-xs leading-relaxed text-muted">
-          A card payment confirms within a minute; refresh this page shortly. If you paid by
-          InstaPay, confirmation can take longer while the transfer is matched. Please do not pay
-          again: your QR appears here, and under Find my booking, once it is confirmed.
+          Your seats are held for 15 minutes while you pay. A card payment confirms within a minute;
+          refresh this page shortly. If you paid by InstaPay, confirmation can take longer while the
+          transfer is matched. Please do not pay again: your QR appears here, and under Find my
+          booking, once it is confirmed.
         </p>
       </div>
     );
@@ -282,7 +283,9 @@ function PaymentGuidance({
         لم يتم الدفع.
       </p>
       <p className="mt-2 font-sans text-xs leading-relaxed text-muted">
-        Nothing has been charged and the seats have been released. You can book again.
+        We did not receive a payment within 15 minutes, so the seats were released. If you already
+        paid, please do not pay again: refresh this page in a few minutes and your ticket will
+        appear. If you did not pay, you can book again.
       </p>
       <Button asChild variant="outline" size="sm" className="mt-4">
         <Link to="/checkout">{UI.tryAgain}</Link>

@@ -140,6 +140,12 @@ export const placeOrder = createServerFn({ method: "POST" })
 
     const supabase = getServiceClient();
 
+    // Free the seats of checkouts whose 15-minute hold ran out, so this
+    // booking sees every seat that is really free. The database also does
+    // this every minute; this is the belt to that schedule's braces.
+    const { error: sweepError } = await supabase.rpc("tc_release_expired_reservations");
+    if (sweepError) console.warn("[tickets] hold clean-up failed", sweepError.message);
+
     // The database decides the price, the shipping fee, the discount and the
     // total, and reserves the stock, all in one transaction.
     const { data: summary, error } = await supabase.rpc("tc_place_order", {
