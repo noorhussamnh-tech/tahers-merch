@@ -276,10 +276,9 @@ function PaymentGuidance({
           لم يصلنا تأكيد الدفع بعد.
         </p>
         <p className="mt-2 font-sans text-xs leading-relaxed text-muted">
-          Your seats are held for 15 minutes while you pay. A card payment confirms within a minute;
-          refresh this page shortly. If you paid by InstaPay, confirmation can take longer while the
-          transfer is matched. Please do not pay again: your QR appears here, and under Find my
-          booking, once it is confirmed.
+          Your seats are held for 15 minutes while you pay. An InstaPay payment is confirmed once
+          the transfer is matched, which can take a few minutes; refresh this page shortly. Please
+          do not pay again: your QR appears here, and under Find my booking, once it is confirmed.
         </p>
       </div>
     );

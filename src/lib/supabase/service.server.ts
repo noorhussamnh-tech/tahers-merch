@@ -99,7 +99,7 @@ export function toApiError(error: { message?: string } | null, context: string):
   if (raw.includes("cod_unavailable")) {
     return new ApiError(
       "cod_unavailable",
-      "Cash payment is not available for tickets. Please pay by card.",
+      "Cash payment is not available for tickets. Please pay by InstaPay.",
     );
   }
   if (raw.includes("empty_cart")) {

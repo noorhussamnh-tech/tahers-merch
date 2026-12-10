@@ -63,7 +63,7 @@ export function buildOrderEmail(order: OrderNotification): { subject: string; ht
       ? `Cash on delivery — <strong>collect ${egp(order.total)}</strong>`
       : order.paymentMethod === "instapay"
         ? `Instapay — <strong style="color:#9e1620;">NOT PAID YET (${egp(order.total)})</strong>. Check the transfer arrived and mark it paid in /admin. The booking is not valid at the door until you have.`
-        : `Online (card or InstaPay) — ${egp(order.total)}, <strong>not confirmed yet</strong>. The buyer is on the payment page now; the booking shows as paid in /admin once Maestr confirms it.`;
+        : `InstaPay (online) — ${egp(order.total)}, <strong>not confirmed yet</strong>. The buyer is on the payment page now; the booking shows as paid in /admin once Maestr confirms it.`;
 
   const row = (label: string, value: string) =>
     `<tr>

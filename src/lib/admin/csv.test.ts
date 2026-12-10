@@ -108,7 +108,7 @@ describe("payment labels", () => {
   it("names each method in words a courier understands", () => {
     expect(paymentMethodLabel(order())).toBe("Cash on delivery");
     expect(paymentMethodLabel(order({ paymentMethod: "instapay" }))).toBe("Instapay transfer");
-    expect(paymentMethodLabel(order({ paymentMethod: "paymob" }))).toBe("Card online");
+    expect(paymentMethodLabel(order({ paymentMethod: "paymob" }))).toBe("InstaPay (online)");
   });
 
   it("shouts about an unpaid transfer rather than stating a status", () => {

@@ -142,7 +142,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (data.paymentMethod === "paymob" && !maestrConfigured() && !paymobConfigured()) {
       throw new ApiError(
         "paymob_unavailable",
-        "Card payment is not available right now. Please try again shortly.",
+        "Online payment is not available right now. Please try again shortly.",
       );
     }
 

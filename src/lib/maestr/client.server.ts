@@ -80,7 +80,8 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 /** The methods this site offers, in order, when Maestr has them enabled. */
-export const WANTED_METHODS = ["cards_mpgs", "instapay"] as const;
+// InstaPay only: card payments are not offered for this event.
+export const WANTED_METHODS = ["instapay"] as const;
 
 let methodsCache: { at: number; ids: string[] } | null = null;
 
@@ -123,7 +124,7 @@ export interface CreateIntentRequest {
 export async function createPaymentIntent(request: CreateIntentRequest): Promise<MaestrIntent> {
   const methods = await enabledMethods();
   if (methods.length === 0) {
-    console.error("[maestr] neither card nor InstaPay is enabled for this merchant/key");
+    console.error("[maestr] InstaPay is not enabled for this merchant/key");
     throw new MaestrError("No payment method is enabled on Maestr.", 409);
   }
   return call<MaestrIntent>("/payment-intents", {

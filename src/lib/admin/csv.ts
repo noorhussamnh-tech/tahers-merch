@@ -94,7 +94,7 @@ export function paymentMethodLabel(order: AdminOrder): string {
     case "instapay":
       return "Instapay transfer";
     case "paymob":
-      return "Card online";
+      return "InstaPay (online)";
   }
 }
 

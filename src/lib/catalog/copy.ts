@@ -98,7 +98,7 @@ export const FAQ = [
     id: "pay",
     question: "HOW DO I PAY?",
     answer:
-      "Online only, by card or InstaPay, on our payment provider's secure page. A card payment confirms instantly and your QR ticket appears on screen. An InstaPay transfer is confirmed once it is matched, which can take a little longer; your QR then appears on your booking page and under Find my booking. There is no payment at the door.",
+      "Online only, by InstaPay, on our payment provider's secure page. Your payment is confirmed once the transfer is matched, which can take a few minutes; your QR ticket then appears on your booking page and under Find my booking. There is no payment at the door.",
   },
   {
     id: "refund",
