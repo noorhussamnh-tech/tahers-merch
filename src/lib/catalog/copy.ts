@@ -49,8 +49,8 @@ export const EVENT = {
   lineup: ["علاء يس", "طاهر المعتز بالله"] as const,
   dateLine: "السبت ٢٦ ديسمبر",
   /** ISO start, Cairo time (UTC+2), for structured data. */
-  startDate: "2026-12-26T18:00:00+02:00",
-  timeLine: "٦ مساءً",
+  startDate: "2026-12-26T19:00:00+02:00",
+  timeLine: "٧ مساءً",
   venue: "Kamelizer - District 5",
   /** Opens the venue in Google Maps (the app on a phone). */
   venueUrl:
@@ -69,7 +69,7 @@ export const EVENT = {
     "علاء يس × طاهر المعتز بالله",
     "حفل إطلاق رواية «الحرب العالمية الثانية»",
     "لقاء مع الكاتب وتوقيع الرواية",
-    "Kamelizer - District 5 · ٦ مساءً",
+    "Kamelizer - District 5 · ٧ مساءً",
     "الأماكن محدودة",
   ] as const,
 } as const;
@@ -92,7 +92,7 @@ export const FAQ = [
     id: "where",
     question: "WHERE AND WHEN?",
     answer:
-      "Saturday 26 December at 6 PM, at Kamelizer, District 5. Tap the venue on this page to open it in Google Maps.",
+      "Saturday 26 December at 7 PM, at Kamelizer, District 5. Tap the venue on this page to open it in Google Maps.",
   },
   {
     id: "pay",

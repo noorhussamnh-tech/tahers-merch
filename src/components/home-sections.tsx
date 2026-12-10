@@ -304,7 +304,10 @@ export function NightSection() {
 
         {/* The line on the tape across Taher's mouth, as on the poster. */}
         <p className="mt-14 text-center">
-          <span className="tape inline-block px-8 py-4 font-headline text-4xl text-foreground sm:text-5xl">
+          <span
+            dir="rtl"
+            className="tape inline-block px-8 py-4 font-headline text-4xl text-foreground sm:text-5xl"
+          >
             {EVENT.tape}
           </span>
         </p>

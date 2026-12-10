@@ -59,11 +59,19 @@ function OrderPage() {
     <>
       <div className="mx-auto max-w-3xl px-5 py-16 md:px-10 md:py-24">
         <p className="label-sm text-poster">
-          {status.paymentStatus === "paid" ? "Booking confirmed" : "Booking received"}
+          {status.fulfilmentStatus === "cancelled"
+            ? "Booking cancelled"
+            : status.paymentStatus === "paid"
+              ? "Booking confirmed"
+              : "Booking received"}
         </p>
 
         <h1 className="mt-4 font-display text-headline text-foreground">
-          {status.paymentStatus === "paid" ? "You're in." : "Your seats are held."}
+          {status.fulfilmentStatus === "cancelled"
+            ? "This booking was cancelled."
+            : status.paymentStatus === "paid"
+              ? "You're in."
+              : "Your seats are held."}
         </h1>
 
         {/* The ticket. */}
