@@ -11,6 +11,7 @@
  * browser -- the summary and the charge come from the same source, so they
  * cannot disagree.
  */
+import { salesClosed } from "@/lib/catalog/sales";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -110,10 +111,12 @@ function CheckoutPage() {
   const ticket = products.find((p) => p.slug === "launch-ticket");
   const onSale = Boolean(ticket?.active && ticket.available > 0);
 
+  if (salesClosed()) return <EmptyCheckout state="closed" />;
+
   if (cart.ready && cart.lines.length === 0) {
     // "Get tickets" lands here directly: start with one ticket picked, and
     // the count can be changed below. When sales are closed, say so instead.
-    return onSale ? null : <EmptyCheckout soldOut={Boolean(ticket?.active)} />;
+    return onSale ? null : <EmptyCheckout state={ticket?.active ? "soldOut" : "soon"} />;
   }
 
   const set = (field: keyof typeof EMPTY_FORM) => (value: string) => {
@@ -507,17 +510,26 @@ function PaymentOption({
   );
 }
 
-function EmptyCheckout({ soldOut }: { soldOut: boolean }) {
+const EMPTY_STATES = {
+  closed: {
+    ar: "الحجز أونلاين انتهى",
+    en: "Online booking has closed: the show has started.",
+  },
+  soldOut: { ar: "التذاكر نفدت", en: "Tickets are sold out." },
+  soon: {
+    ar: "الحجز يفتح قريبًا",
+    en: "Booking opens soon. Follow @taherelmoataz for the announcement.",
+  },
+} as const;
+
+function EmptyCheckout({ state }: { state: keyof typeof EMPTY_STATES }) {
+  const copy = EMPTY_STATES[state];
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-6 px-5 text-center">
       <h1 dir="rtl" className="headline-ar text-headline text-foreground">
-        {soldOut ? "التذاكر نفدت" : "الحجز يفتح قريبًا"}
+        {copy.ar}
       </h1>
-      <p className="font-sans text-sm text-muted">
-        {soldOut
-          ? "Tickets are sold out."
-          : "Booking opens soon. Follow @taherelmoataz for the announcement."}
-      </p>
+      <p className="font-sans text-sm text-muted">{copy.en}</p>
       <Link to="/" className="control text-signal underline underline-offset-4">
         Back to the event
       </Link>

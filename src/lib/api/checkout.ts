@@ -11,6 +11,7 @@
  * the browser. The request carries slugs and quantities; everything with a
  * currency attached is looked up.
  */
+import { salesClosed } from "@/lib/catalog/sales";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestIP } from "@tanstack/react-start/server";
 
@@ -129,6 +130,13 @@ export const placeOrder = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<PlacedOrder> => {
     await enforceRateLimit("checkout", CHECKOUT_LIMIT, CHECKOUT_WINDOW_SECONDS);
+
+    if (salesClosed()) {
+      throw new ApiError(
+        "sales_closed",
+        "Online booking has closed: the show has started. Nothing was charged.",
+      );
+    }
 
     // "paymob" is the stored name for "card, online"; Maestr takes it when set.
     if (data.paymentMethod === "paymob" && !maestrConfigured() && !paymobConfigured()) {
