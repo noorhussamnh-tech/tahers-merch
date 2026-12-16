@@ -124,8 +124,25 @@ export function listProducts(): Promise<AdminProduct[]> {
   return rpc<AdminProduct[]>("tc_admin_products");
 }
 
-export function listOrders(search?: string): Promise<AdminOrder[]> {
-  return rpc<AdminOrder[]>("tc_admin_orders", { p_search: search?.trim() || null });
+/** Largest page tc_admin_orders will return (the function caps p_limit at 200). */
+const ORDERS_PAGE_SIZE = 200;
+
+/**
+ * Every order, newest first. tc_admin_orders returns one page at a time
+ * (50 by default, 200 at most), so read pages until a short one comes back.
+ * Without this the admin only ever saw the latest 50 orders.
+ */
+export async function listOrders(search?: string): Promise<AdminOrder[]> {
+  const all: AdminOrder[] = [];
+  for (let offset = 0; ; offset += ORDERS_PAGE_SIZE) {
+    const page = await rpc<AdminOrder[]>("tc_admin_orders", {
+      p_search: search?.trim() || null,
+      p_limit: ORDERS_PAGE_SIZE,
+      p_offset: offset,
+    });
+    all.push(...(page ?? []));
+    if (!page || page.length < ORDERS_PAGE_SIZE) return all;
+  }
 }
 
 export function updateProduct(input: {
