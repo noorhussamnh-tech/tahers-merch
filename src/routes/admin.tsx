@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import {
   addDoorStaff,
   confirmTransfer,
+  doorGuestList,
   emailTicket,
   isAdmin,
   listDoorStaff,
@@ -34,6 +35,7 @@ import {
   type AdminZone,
 } from "@/lib/admin/api";
 import { Button } from "@/components/ui/button";
+import { confirmedRows, downloadEventSheet } from "@/lib/admin/event-sheet";
 import { SignIn, SignOutButton } from "@/components/staff-sign-in";
 import {
   downloadOrdersCsv,
@@ -414,6 +416,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function OrdersPanel() {
   const [search, setSearch] = useState("");
   const [orders, setOrders] = useState<AdminOrder[] | null>(null);
+  const [sheetBusy, setSheetBusy] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const reload = useCallback(
@@ -471,6 +474,32 @@ function OrdersPanel() {
         >
           <Download className="h-4 w-4" aria-hidden />
           Export CSV
+        </Button>
+
+        {/* Confirmed bookings only, from a fresh fetch -- not the search on screen. */}
+        <Button
+          type="button"
+          size="sm"
+          variant="poster"
+          className="h-11"
+          disabled={sheetBusy}
+          onClick={async () => {
+            setSheetBusy(true);
+            try {
+              const [cards, everyOrder] = await Promise.all([doorGuestList(), listOrders()]);
+              const rows = confirmedRows(cards, everyOrder);
+              downloadEventSheet(rows);
+              const seats = rows.reduce((n, r) => n + r.card.seats, 0);
+              toast.success(`Event-day sheet: ${rows.length} bookings, ${seats} seats.`);
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : "Could not build the sheet.");
+            } finally {
+              setSheetBusy(false);
+            }
+          }}
+        >
+          <Download className="h-4 w-4" aria-hidden />
+          {sheetBusy ? "Preparing…" : "Event-day sheet"}
         </Button>
       </div>
 

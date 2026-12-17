@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/errors";
 import { trackingSchema } from "@/lib/domain/validation";
 import type { TrackedOrder } from "@/lib/domain/types";
 import { ticketQrSvg } from "@/lib/tickets/qr.server";
+import { noteTicket } from "@/lib/tickets/note.server";
 
 /**
  * Tighter than checkout, because this is the endpoint somebody would point a
@@ -74,6 +75,7 @@ export const trackOrder = createServerFn({ method: "POST" })
       tracked.paymentStatus === "paid" &&
       tracked.fulfilmentStatus !== "cancelled"
     ) {
+      await noteTicket(tracked.orderNumber, "seen");
       return { ...tracked, ticketQr: await ticketQrSvg(tracked.orderNumber) };
     }
     return tracked;

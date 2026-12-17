@@ -234,6 +234,10 @@ export interface DoorCard {
   readonly admitted: number;
   readonly firstAdmittedAt: string | null;
   readonly lastAdmittedAt: string | null;
+  /** From migration 0015; undefined before it runs. */
+  readonly ticketSeenAt?: string | null;
+  readonly ticketSavedAt?: string | null;
+  readonly ticketSavedCount?: number;
 }
 
 /** Search by booking code, mobile number or part of a name. */

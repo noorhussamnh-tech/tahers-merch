@@ -10,6 +10,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { noteTicketSaved } from "@/lib/api/order";
 import { EVENT } from "@/lib/catalog/copy";
 import { cn } from "@/lib/utils";
 
@@ -33,12 +34,14 @@ export function TicketQr({ svg, className, orderNumber, admits }: TicketQrProps)
       const name = `ticket-${orderNumber}.png`;
       const file = new File([blob], name, { type: "image/png" });
       const touch = window.matchMedia?.("(pointer: coarse)").matches;
+      let saved = true;
       if (touch && navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: `Ticket ${orderNumber}` });
         } catch (error) {
           // Closing the share sheet is not a failure.
           if ((error as Error)?.name !== "AbortError") throw error;
+          saved = false;
         }
       } else {
         const url = URL.createObjectURL(blob);
@@ -51,6 +54,8 @@ export function TicketQr({ svg, className, orderNumber, admits }: TicketQrProps)
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
       }
       setState("idle");
+      // For the organisers' event-day sheet. Fire and forget.
+      if (saved) void noteTicketSaved({ data: { orderNumber } }).catch(() => {});
     } catch (error) {
       console.error("[tickets] could not save the ticket image", error);
       setState("failed");

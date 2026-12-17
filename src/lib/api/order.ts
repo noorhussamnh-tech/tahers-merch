@@ -21,6 +21,7 @@ import { getRequestIP } from "@tanstack/react-start/server";
 import { getServiceClient, toApiError } from "@/lib/supabase/service.server";
 import { ApiError } from "@/lib/errors";
 import { qrEligible, ticketQrSvg } from "@/lib/tickets/qr.server";
+import { noteTicket } from "@/lib/tickets/note.server";
 import { maestrConfigured } from "@/lib/maestr/client.server";
 import { settleFromMaestr } from "@/lib/maestr/webhook.server";
 import type {
@@ -118,5 +119,21 @@ export const getOrderStatus = createServerFn({ method: "POST" })
     }
 
     if (!status || !qrEligible(status)) return status;
+    await noteTicket(status.orderNumber, "seen");
     return { ...status, ticketQr: await ticketQrSvg(status.orderNumber) };
+  });
+
+/** The Save ticket button reports a successful save, for the event-day sheet. */
+export const noteTicketSaved = createServerFn({ method: "POST" })
+  .inputValidator((input: { orderNumber: string }) => {
+    const value = String(input?.orderNumber ?? "")
+      .trim()
+      .toUpperCase();
+    if (!/^TC-[A-Z0-9]{4,16}$/.test(value)) {
+      throw new ApiError("invalid_input", "That order number does not look right.");
+    }
+    return { orderNumber: value };
+  })
+  .handler(async ({ data }): Promise<void> => {
+    await noteTicket(data.orderNumber, "saved");
   });
