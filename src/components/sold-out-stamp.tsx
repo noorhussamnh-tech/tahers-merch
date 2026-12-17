@@ -32,7 +32,7 @@ export function SoldOutStamp({ className }: { className?: string }) {
             seed="7"
             result="grain"
           />
-          <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" result="rough" />
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale="2" result="rough" />
           <feTurbulence
             type="fractalNoise"
             baseFrequency="0.045"
@@ -43,7 +43,7 @@ export function SoldOutStamp({ className }: { className?: string }) {
           <feColorMatrix
             in="blotch"
             type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.45"
             result="holes"
           />
           <feComposite in="rough" in2="holes" operator="in" />
@@ -60,11 +60,11 @@ export function SoldOutStamp({ className }: { className?: string }) {
           fontFamily="Poppins, sans-serif"
           fontWeight="700"
           fontSize="22"
-          letterSpacing="5"
+          letterSpacing="9"
           stroke="none"
         >
           <textPath href={`#${ring}`} startOffset="50%" textAnchor="middle">
-            TAHER EL MOATAZ BELLAH
+            KAMELIZER
           </textPath>
         </text>
         <text
@@ -103,12 +103,11 @@ export function SoldOutStamp({ className }: { className?: string }) {
 
         <text
           x="160"
-          y="242"
+          y="252"
           textAnchor="middle"
-          direction="rtl"
           fontFamily='"IBM Plex Sans Arabic", sans-serif'
           fontWeight="700"
-          fontSize="22"
+          fontSize="20"
           stroke="none"
         >
           التذاكر خلصت

@@ -283,7 +283,7 @@ export function NightSection({ product }: { product?: Product | undefined }) {
     <section id="night" className="scroll-mt-28 px-5 py-20 sm:px-8 lg:py-28">
       <div className="relative mx-auto max-w-page">
         {soldOut && (
-          <SoldOutStamp className="absolute -top-10 left-0 z-10 w-36 opacity-90 sm:-top-6 sm:w-44 lg:-top-4 lg:left-4 lg:w-60" />
+          <SoldOutStamp className="absolute -top-16 -left-1 z-10 w-28 sm:-top-14 sm:w-40 lg:top-10 lg:left-2 lg:w-56" />
         )}
         <p className="eyebrow">The night</p>
 
