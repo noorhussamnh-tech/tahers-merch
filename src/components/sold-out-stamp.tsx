@@ -103,11 +103,11 @@ export function SoldOutStamp({ className }: { className?: string }) {
 
         <text
           x="160"
-          y="252"
+          y="240"
           textAnchor="middle"
           fontFamily='"IBM Plex Sans Arabic", sans-serif'
           fontWeight="700"
-          fontSize="20"
+          fontSize="18"
           stroke="none"
         >
           التذاكر خلصت
