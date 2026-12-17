@@ -31,10 +31,6 @@ export const UI = {
   tryAgain: "TRY AGAIN",
   trackOrder: "FIND MY BOOKING",
   soldOut: "SOLD OUT",
-  soldOutAr: "التذاكر خلصت",
-  heldAr: "التذاكر خلصت حاليًا",
-  heldNote:
-    "A few seats are being paid for right now. If a payment does not go through, they come back on sale within 15 minutes: check again shortly.",
   remove: "REMOVE",
 } as const;
 

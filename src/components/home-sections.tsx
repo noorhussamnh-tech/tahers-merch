@@ -10,6 +10,7 @@
  * RTL is applied per block, so English controls keep their direction while
  * the editorial copy reads right to left around them.
  */
+import { HELD_LINE, SOLD_OUT, heldTitle } from "@/lib/catalog/sold-out";
 import { ArrowRight, MapPin, Minus, Plus, Ticket } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -536,12 +537,12 @@ function BookingStub({ product }: { product: Product | undefined }) {
       {soldOut ? (
         <div className="mt-8">
           <p dir="rtl" className="font-headline text-2xl text-poster">
-            {(product.held ?? 0) > 0 ? UI.heldAr : UI.soldOutAr}
+            {(product.held ?? 0) > 0 ? heldTitle(product.held ?? 0) : SOLD_OUT.title}
           </p>
-          <p className="control mt-2 text-poster">{UI.soldOut}</p>
-          {(product.held ?? 0) > 0 && (
-            <p className="mt-3 font-sans text-xs leading-relaxed text-muted">{UI.heldNote}</p>
-          )}
+          <p dir="rtl" className="mt-2 font-arabic text-base text-foreground">
+            {(product.held ?? 0) > 0 ? HELD_LINE : SOLD_OUT.line}
+          </p>
+          <p className="control mt-3 text-poster">{UI.soldOut}</p>
         </div>
       ) : (
         <>

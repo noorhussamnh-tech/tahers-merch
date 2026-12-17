@@ -11,6 +11,7 @@
  * browser -- the summary and the charge come from the same source, so they
  * cannot disagree.
  */
+import { HELD_LINE, SOLD_OUT, heldTitle } from "@/lib/catalog/sold-out";
 import { salesClosed } from "@/lib/catalog/sales";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -124,7 +125,11 @@ function CheckoutPage() {
 
   // Sold out (for now or for good): say so even if a ticket is still in the cart.
   if (ticket?.active && !onSale) {
-    return <EmptyCheckout state={(ticket.held ?? 0) > 0 ? "held" : "soldOut"} />;
+    return (ticket.held ?? 0) > 0 ? (
+      <EmptyCheckout state="held" title={heldTitle(ticket.held ?? 0)} />
+    ) : (
+      <EmptyCheckout state="soldOut" />
+    );
   }
 
   if (cart.ready && cart.lines.length === 0) {
@@ -546,22 +551,27 @@ const EMPTY_STATES = {
     ar: "الحجز أونلاين انتهى",
     en: "Online booking has closed: the show has started.",
   },
-  soldOut: { ar: UI.soldOutAr, en: "Tickets are sold out." },
-  held: { ar: UI.heldAr, en: UI.heldNote },
+  soldOut: { ar: SOLD_OUT.title, arLine: SOLD_OUT.line },
+  held: { ar: "", arLine: HELD_LINE },
   soon: {
     ar: "الحجز يفتح قريبًا",
     en: "Booking opens soon. Follow @taherelmoataz for the announcement.",
   },
 } as const;
 
-function EmptyCheckout({ state }: { state: keyof typeof EMPTY_STATES }) {
-  const copy = EMPTY_STATES[state];
+function EmptyCheckout({ state, title }: { state: keyof typeof EMPTY_STATES; title?: string }) {
+  const copy: { ar: string; en?: string; arLine?: string } = EMPTY_STATES[state];
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-page flex-col items-center justify-center gap-6 px-5 text-center">
       <h1 dir="rtl" className="headline-ar text-headline text-foreground">
-        {copy.ar}
+        {title ?? copy.ar}
       </h1>
-      <p className="font-sans text-sm text-muted">{copy.en}</p>
+      {copy.arLine && (
+        <p dir="rtl" className="font-arabic text-lg text-foreground">
+          {copy.arLine}
+        </p>
+      )}
+      {copy.en && <p className="font-sans text-sm text-muted">{copy.en}</p>}
       <Link to="/" className="control text-signal underline underline-offset-4">
         Back to the event
       </Link>
