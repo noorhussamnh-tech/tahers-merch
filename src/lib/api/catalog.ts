@@ -40,6 +40,7 @@ function toProduct(row: ProductRow): Product | null {
     description: row.description_ar,
     price: row.price_piastres,
     available: Math.max(row.stock_quantity - row.reserved_quantity, 0),
+    held: Math.max(row.reserved_quantity, 0),
     active: row.active,
     displayOrder: row.display_order,
   };

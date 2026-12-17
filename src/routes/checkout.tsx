@@ -122,6 +122,11 @@ function CheckoutPage() {
 
   if (salesClosed()) return <EmptyCheckout state="closed" />;
 
+  // Sold out (for now or for good): say so even if a ticket is still in the cart.
+  if (ticket?.active && !onSale) {
+    return <EmptyCheckout state={(ticket.held ?? 0) > 0 ? "held" : "soldOut"} />;
+  }
+
   if (cart.ready && cart.lines.length === 0) {
     // "Get tickets" lands here directly: start with one ticket picked, and
     // the count can be changed below. When sales are closed, say so instead.
@@ -541,7 +546,8 @@ const EMPTY_STATES = {
     ar: "الحجز أونلاين انتهى",
     en: "Online booking has closed: the show has started.",
   },
-  soldOut: { ar: "التذاكر نفدت", en: "Tickets are sold out." },
+  soldOut: { ar: UI.soldOutAr, en: "Tickets are sold out." },
+  held: { ar: UI.heldAr, en: UI.heldNote },
   soon: {
     ar: "الحجز يفتح قريبًا",
     en: "Booking opens soon. Follow @taherelmoataz for the announcement.",

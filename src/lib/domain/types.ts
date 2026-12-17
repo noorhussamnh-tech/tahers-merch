@@ -50,6 +50,8 @@ export interface Product {
   readonly price: Piastres;
   /** Units a customer can still buy: stock minus anything reserved. */
   readonly available: number;
+  /** Units held for buyers who are paying right now (back on sale within 15 minutes if unpaid). */
+  readonly held?: number;
   readonly active: boolean;
   readonly displayOrder: number;
 }

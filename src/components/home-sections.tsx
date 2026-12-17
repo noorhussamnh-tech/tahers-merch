@@ -534,7 +534,15 @@ function BookingStub({ product }: { product: Product | undefined }) {
       </p>
 
       {soldOut ? (
-        <p className="control mt-8 text-poster">{UI.soldOut}</p>
+        <div className="mt-8">
+          <p dir="rtl" className="font-headline text-2xl text-poster">
+            {(product.held ?? 0) > 0 ? UI.heldAr : UI.soldOutAr}
+          </p>
+          <p className="control mt-2 text-poster">{UI.soldOut}</p>
+          {(product.held ?? 0) > 0 && (
+            <p className="mt-3 font-sans text-xs leading-relaxed text-muted">{UI.heldNote}</p>
+          )}
+        </div>
       ) : (
         <>
           <div className="mt-7 flex items-center justify-between border border-border">
