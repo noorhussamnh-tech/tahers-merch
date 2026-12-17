@@ -71,6 +71,8 @@ export function whatsappLink(card: {
     ticketLink(card.orderNumber),
     "",
     `رقم الحجز: ${card.orderNumber}`,
+    "",
+    `— فريق تنظيم «${EVENT.title}» · طاهر المعتز بالله`,
   ].join("\n");
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }

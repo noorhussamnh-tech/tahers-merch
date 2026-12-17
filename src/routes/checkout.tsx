@@ -110,6 +110,15 @@ function CheckoutPage() {
 
   const ticket = products.find((p) => p.slug === "launch-ticket");
   const onSale = Boolean(ticket?.active && ticket.available > 0);
+  // Never offer more seats than are left (or than one booking may hold).
+  const maxSeats = Math.max(
+    1,
+    Math.min(MAX_QUANTITY_PER_LINE, ticket?.available ?? MAX_QUANTITY_PER_LINE),
+  );
+  const chosen = cart.lines.find((line) => line.slug === "launch-ticket")?.quantity ?? 0;
+  useEffect(() => {
+    if (onSale && chosen > maxSeats) cart.setQuantity("launch-ticket", maxSeats);
+  }, [onSale, chosen, maxSeats, cart]);
 
   if (salesClosed()) return <EmptyCheckout state="closed" />;
 
@@ -213,6 +222,8 @@ function CheckoutPage() {
         <div className="flex flex-col gap-10">
           <Fieldset legend="Tickets">
             <TicketCount
+              max={maxSeats}
+              left={ticket?.available ?? null}
               value={items[0]?.quantity ?? 1}
               onChange={(quantity) => cart.setQuantity("launch-ticket", quantity)}
             />
@@ -375,15 +386,30 @@ function CheckoutPage() {
 /* ------------------------------------------------------------------ pieces */
 
 /** Seat count, bounded by the same limit the server enforces. */
-function TicketCount({ value, onChange }: { value: number; onChange: (value: number) => void }) {
-  const step = (delta: number) =>
-    onChange(Math.min(MAX_QUANTITY_PER_LINE, Math.max(1, value + delta)));
+function TicketCount({
+  value,
+  onChange,
+  max,
+  left,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  max: number;
+  left: number | null;
+}) {
+  const step = (delta: number) => onChange(Math.min(max, Math.max(1, value + delta)));
   return (
     <div className="flex items-center justify-between gap-4 border border-border bg-card p-4">
       <div className="flex flex-col gap-1">
         <span className="font-sans text-sm text-foreground">Entry ticket</span>
         <span className="font-sans text-xs text-muted">
           One person per ticket. Up to {MAX_QUANTITY_PER_LINE} per booking.
+          {left !== null && left <= MAX_QUANTITY_PER_LINE && (
+            <span className="font-semibold text-poster">
+              {" "}
+              {left === 1 ? "Only 1 seat left." : `Only ${left} seats left.`}
+            </span>
+          )}
         </span>
       </div>
       <div className="flex items-center">
@@ -403,7 +429,7 @@ function TicketCount({ value, onChange }: { value: number; onChange: (value: num
           type="button"
           aria-label="One more ticket"
           onClick={() => step(1)}
-          disabled={value >= MAX_QUANTITY_PER_LINE}
+          disabled={value >= max}
           className="flex h-11 w-11 items-center justify-center border border-border transition-colors hover:border-foreground disabled:opacity-30"
         >
           <Plus className="h-4 w-4" aria-hidden />
