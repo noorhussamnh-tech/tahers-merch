@@ -10,6 +10,7 @@
  * RTL is applied per block, so English controls keep their direction while
  * the editorial copy reads right to left around them.
  */
+import { SoldOutStamp } from "@/components/sold-out-stamp";
 import { HELD_LINE, SOLD_OUT, heldTitle } from "@/lib/catalog/sold-out";
 import { ArrowRight, MapPin, Minus, Plus, Ticket } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -275,10 +276,15 @@ const ARABIC_DIGITS = ["١", "٢", "٣"];
  * The night, in three columns like a front page: the comedy, then the
  * meet-and-greet, then the signing. The line on the tape closes it.
  */
-export function NightSection() {
+export function NightSection({ product }: { product?: Product | undefined }) {
+  // Only when every seat is paid for: seats merely held may come back on sale.
+  const soldOut = Boolean(product?.active && product.available <= 0 && (product.held ?? 0) === 0);
   return (
     <section id="night" className="scroll-mt-28 px-5 py-20 sm:px-8 lg:py-28">
-      <div className="mx-auto max-w-page">
+      <div className="relative mx-auto max-w-page">
+        {soldOut && (
+          <SoldOutStamp className="absolute -top-10 left-0 z-10 w-36 opacity-90 sm:-top-6 sm:w-44 lg:-top-4 lg:left-4 lg:w-60" />
+        )}
         <p className="eyebrow">The night</p>
 
         <h2 dir="rtl" className="headline-ar mt-6 text-right text-5xl sm:text-6xl lg:text-7xl">

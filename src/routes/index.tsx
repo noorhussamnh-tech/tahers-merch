@@ -33,7 +33,7 @@ function HomePage() {
     <>
       <Hero product={ticket} />
       <FactsBand />
-      <NightSection />
+      <NightSection product={ticket} />
       <TicketSection product={ticket} />
       <FaqSection />
       <AuthorTeaser />
