@@ -345,7 +345,7 @@ function ProductRow({ product, onSaved }: { product: AdminProduct; onSaved: () =
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Stat label="Stock" value={String(product.stock)} />
+        <Stat label="Left to sell" value={String(product.stock)} />
         <Stat label="Reserved" value={String(product.reserved)} />
         <Stat label="Available" value={String(product.available)} />
         <Stat label="Price" value={product.price > 0 ? formatEGP(product.price) : "Not set"} />
@@ -365,7 +365,7 @@ function ProductRow({ product, onSaved }: { product: AdminProduct; onSaved: () =
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-sans text-xs text-muted">Stock</span>
+          <span className="font-sans text-xs text-muted">Seats left to sell (not the total)</span>
           <input
             type="number"
             min={0}
@@ -391,6 +391,11 @@ function ProductRow({ product, onSaved }: { product: AdminProduct; onSaved: () =
           Save
         </Button>
       </div>
+
+      <p className="mt-4 font-sans text-xs text-muted">
+        Paid seats are taken off this number automatically. For a new total, enter: total minus
+        seats already sold (the Event-day sheet button shows seats sold).
+      </p>
 
       {product.reserved > 0 && (
         <p className="mt-4 font-sans text-xs text-muted">
